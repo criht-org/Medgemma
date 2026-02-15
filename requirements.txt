@@ -5,3 +5,5 @@ pillow
 huggingface-hub
 streamlit
 pypdf
+pydicom
+numpy
