@@ -7,6 +7,7 @@ from pypdf import PdfReader
 from PIL import Image, ImageDraw, ImageFont
 import io
 import numpy as np
+import pandas as pd
 
 try:
     import pydicom
@@ -117,7 +118,10 @@ with st.sidebar:
 
     st.divider()
     st.header("Medical Files")
-    uploaded_file = st.file_uploader("Upload Case File (PDF, Image, DICOM, Text)", type=["pdf", "png", "jpg", "jpeg", "txt", "dcm"])
+    uploaded_file = st.file_uploader(
+        "Upload Case File (PDF, Image, DICOM, CSV, Excel, Text)",
+        type=["pdf", "png", "jpg", "jpeg", "txt", "dcm", "csv", "xlsx", "xls"]
+    )
 
 # ── Persistent State ──────────────────────────────────────────────────────────
 if "messages" not in st.session_state:
@@ -130,12 +134,20 @@ def _get_device_strategy():
     """Auto-detect GPU VRAM and pick the best precision strategy.
     
     - GPU with >=16GB VRAM (e.g., Colab T4/A100): float32, full precision
-    - GPU with < 16GB VRAM (e.g., RTX 4060 8GB, A1000 6GB): float16, half precision
+    - GPU with < 16GB VRAM (e.g., RTX 4060 8GB, A1000 6GB): 
+      - bfloat16 if supported (more stable)
+      - float16 otherwise
     - No GPU: float16 on CPU (saves RAM)
     """
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
         vram_gb = torch.cuda.get_device_properties(0).total_mem / (1024 ** 3)
+        
+        # Prefer bfloat16 for stability if supported by GPU
+        bf16_supported = torch.cuda.is_bf16_supported()
+        preferred_dtype = torch.bfloat16 if bf16_supported else torch.float16
+        dtype_label = "bfloat16" if bf16_supported else "float16"
+
         if vram_gb >= 16:
             return {
                 "torch_dtype": torch.float32,
@@ -144,9 +156,9 @@ def _get_device_strategy():
             }
         else:
             return {
-                "torch_dtype": torch.float16,
+                "torch_dtype": preferred_dtype,
                 "device_map": "auto",
-                "label": f"🟡 Half Precision (float16) — {gpu_name} ({vram_gb:.0f} GB)",
+                "label": f"🟡 Half Precision ({dtype_label}) — {gpu_name} ({vram_gb:.0f} GB)",
             }
     else:
         return {
@@ -165,7 +177,7 @@ def load_model_and_processor(model_name, token):
         tokenizer = AutoTokenizer.from_pretrained(model_name, token=token)
         try:
             processor = AutoProcessor.from_pretrained(model_name, token=token)
-        except:
+        except Exception:
             processor = None
 
         strategy = _get_device_strategy()
@@ -203,7 +215,8 @@ def load_detection_model():
 def run_detection(image, targets_text, threshold, det_processor, det_model):
     """Run Grounding DINO on an image and return annotated image + results."""
     # Prepare inputs — Grounding DINO expects a text prompt with "." separators
-    text_prompt = targets_text.strip().rstrip(".")  + "."
+    # Convert comma separated string to dot separated
+    text_prompt = targets_text.lower().replace(",", ".").strip().rstrip(".")  + "."
     inputs = det_processor(images=image, text=text_prompt, return_tensors="pt")
 
     with torch.no_grad():
@@ -213,7 +226,7 @@ def run_detection(image, targets_text, threshold, det_processor, det_model):
     results = det_processor.post_process_grounded_object_detection(
         outputs,
         inputs["input_ids"],
-        box_threshold=threshold,
+        threshold=threshold,
         text_threshold=threshold,
         target_sizes=[image.size[::-1]],  # (height, width)
     )[0]
@@ -355,13 +368,90 @@ if uploaded_file:
             if dicom_info:
                 st.sidebar.info("\n\n".join(dicom_info))
             st.sidebar.success("🏥 DICOM image ready — ask a question to analyze it.")
+    elif file_ext in ("csv", "xlsx", "xls"):
+        try:
+            if file_ext == "csv":
+                df = pd.read_csv(uploaded_file)
+            else:
+                df = pd.read_excel(uploaded_file)
+            st.session_state["uploaded_df"] = df
+        except Exception as e:
+            st.sidebar.error(f"❌ Could not read file: {e}")
     elif uploaded_file.type.startswith("image/"):
         image_data = Image.open(uploaded_file).convert("RGB")
         st.session_state.current_image = image_data
+        st.session_state.pop("uploaded_df", None)  # Clear stale CSV data
         st.sidebar.success("🖼️ Image ready — ask a question to analyze it.")
     else:
         context = uploaded_file.read().decode("utf-8")
+        st.session_state.pop("uploaded_df", None)  # Clear stale CSV data
         st.sidebar.success("Text File Context Loaded!")
+
+# ── CSV/Excel Column Selector UI (shown after upload) ────────────────────────
+if "uploaded_df" in st.session_state and st.session_state["uploaded_df"] is not None:
+    df = st.session_state["uploaded_df"]
+    total_rows, total_cols = df.shape
+
+    with st.sidebar:
+        st.divider()
+        st.subheader("📊 Data Settings")
+        st.caption(f"File: **{total_rows}** rows × **{total_cols}** columns")
+
+        # Column selector
+        selected_cols = st.multiselect(
+            "Select columns to analyze",
+            options=list(df.columns),
+            default=list(df.columns[:5]),  # default: first 5 columns
+            help="Pick only the columns relevant to your question. Fewer = faster & more accurate.",
+        )
+
+        # Row limit
+        max_rows = st.slider(
+            "Max rows to include",
+            min_value=10,
+            max_value=min(total_rows, 500),
+            value=min(total_rows, 50),
+            step=10,
+            help="More rows = more context for the model, but slower.",
+        )
+
+        # Build context from selection
+        if selected_cols:
+            df_subset = df[selected_cols].head(max_rows)
+            context_table = df_subset.to_markdown(index=False)
+
+            # Token estimate (~4 chars per token is a rough heuristic)
+            est_tokens = len(context_table) // 4
+            model_limit = 8192
+
+            # Token indicator
+            if est_tokens < model_limit * 0.6:
+                st.success(f"✅ ~{est_tokens:,} tokens — fits well ({est_tokens * 100 // model_limit}% of limit)")
+            elif est_tokens < model_limit:
+                st.warning(f"⚠️ ~{est_tokens:,} tokens — tight fit ({est_tokens * 100 // model_limit}% of limit)")
+            else:
+                st.error(f"🔴 ~{est_tokens:,} tokens — exceeds {model_limit:,} limit! Reduce columns or rows.")
+
+            # Build the context string
+            context = (
+                f"Data table ({total_rows} total rows, showing {len(df_subset)} rows, "
+                f"{len(selected_cols)}/{total_cols} columns):\n\n"
+                + context_table
+            )
+
+            # Add summary stats if we're truncating rows
+            if max_rows < total_rows:
+                context += (
+                    f"\n\n(Remaining {total_rows - max_rows} rows omitted)\n\n"
+                    f"Summary statistics for ALL {total_rows} rows:\n"
+                    + df[selected_cols].describe(include="all").to_markdown()
+                )
+
+            # Data preview
+            with st.expander("👀 Preview data being sent", expanded=False):
+                st.dataframe(df_subset, use_container_width=True)
+        else:
+            st.info("👆 Select at least one column to analyze.")
 
 # ── Chat History ──────────────────────────────────────────────────────────────
 for message in st.session_state.messages:
@@ -422,7 +512,14 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
 
                     # For multimodal models
                     if image_data and processor:
-                        messages = [
+                        # Build history for multimodal
+                        history = []
+                        for msg in st.session_state.messages[:-1]: # exclude the current one we just appended
+                            if msg["role"] in ["user", "assistant"]:
+                                # Simplified history passing for multimodal
+                                history.append({"role": msg["role"], "content": [{"type": "text", "text": msg["content"]}]})
+                                
+                        messages = history + [
                             {
                                 "role": "user",
                                 "content": [
@@ -434,28 +531,54 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
                         input_text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
                         inputs = processor(text=input_text, images=image_data, return_tensors="pt")
                     else:
-                        input_text = f"<start_of_turn>user\n{full_prompt}<end_of_turn>\n<start_of_turn>model\n"
+                        # Build history for text-only
+                        history = []
+                        for msg in st.session_state.messages[:-1]:
+                            if msg["role"] in ["user", "assistant"]:
+                                history.append({"role": msg["role"], "content": msg["content"]})
+                        
+                        messages = history + [{"role": "user", "content": full_prompt}]
+                        input_text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
                         inputs = tokenizer(input_text, return_tensors="pt")
 
                     if torch.cuda.is_available():
-                        inputs = {k: v.to("cuda") for k, v in inputs.items()}
+                        inputs = {k: v.to(model.device) for k, v in inputs.items()}
 
-                    # Generate response
-                    outputs = model.generate(
-                        **inputs,
-                        max_new_tokens=512,
-                        temperature=0.7,
-                        do_sample=True
-                    )
+                    # Generate response with error handling for numerical stability
+                    try:
+                        outputs = model.generate(
+                            **inputs,
+                            max_new_tokens=512,
+                            temperature=0.7,
+                            do_sample=True,
+                            top_p=0.9,
+                            top_k=50,
+                            repetition_penalty=1.1
+                        )
+                    except RuntimeError as e:
+                        if "probability tensor" in str(e):
+                            st.warning("⚠️ Sampling error detected. Falling back to stable greedy search...")
+                            outputs = model.generate(
+                                **inputs,
+                                max_new_tokens=512,
+                                do_sample=False,
+                                repetition_penalty=1.1
+                            )
+                        else:
+                            raise e
 
-                    # Decode
+                    # Decode — Slice to get only generated tokens
+                    input_len = inputs["input_ids"].shape[1]
+                    generated_tokens = outputs[:, input_len:]
+
                     if processor and image_data:
-                        response = processor.batch_decode(outputs, skip_special_tokens=True)[0]
-                        if "model" in response:
-                            response = response.split("model")[-1].strip()
+                        response = processor.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip()
                     else:
-                        response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-                        response = response.split("<start_of_turn>model\n")[-1]
+                        response = tokenizer.decode(generated_tokens[0], skip_special_tokens=True).strip()
+
+                    # Final fallback check to prevent empty results from showing
+                    if not response:
+                        response = "*(Model produced an empty response. This can happen with very high confidence/threshold settings or precision issues.)*"
 
                     st.markdown(response)
                     st.session_state.messages.append({"role": "assistant", "content": response})

@@ -85,10 +85,10 @@ def test_medgemma_text(model_name="google/medgemma-4b-it", hf_token=None):
                 top_p=0.9,
             )
             
-            # Decode and print response
-            response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-            # Extract just the model's response
-            response = response.split("<start_of_turn>model\n")[-1]
+            # Decode and print response (slice tokens to only include generated output)
+            input_length = inputs.input_ids.shape[1]
+            generated_tokens = outputs[0][input_length:]
+            response = tokenizer.decode(generated_tokens, skip_special_tokens=True)
             
             print(f"💡 Response:\n{response}\n")
         

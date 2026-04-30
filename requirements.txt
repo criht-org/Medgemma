@@ -7,3 +7,6 @@ streamlit
 pypdf
 pydicom
 numpy
+pandas
+tabulate
+openpyxl
