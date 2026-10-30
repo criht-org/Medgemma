@@ -18,6 +18,31 @@ except ImportError:
 # ── Branding and Page Config ──────────────────────────────────────────────────
 st.set_page_config(page_title="INNOVDOC -by-doc-for-doc", page_icon="🩺", layout="wide")
 
+
+def resolve_hf_token() -> str:
+    """HF token precedence: env var -> Kaggle Secret -> local (git-ignored) file.
+
+    The token used to be read straight out of `hf_token.txt`, which was
+    committed to git. It is now ignored, read last, and only as a local
+    convenience — revoke the old token, it is still in the repo history.
+    """
+    for source in ("env", "kaggle", "file"):
+        try:
+            if source == "env":
+                tok = os.getenv("HF_TOKEN", "") or ""
+            elif source == "kaggle":
+                from kaggle_secrets import UserSecretsClient  # Kaggle Add-ons > Secrets
+                tok = UserSecretsClient().get_secret("HF_TOKEN") or ""
+            else:
+                with open("hf_token.txt", "r") as fh:
+                    tok = fh.read()
+        except Exception:
+            tok = ""
+        tok = tok.strip()
+        if tok:
+            return tok
+    return ""
+
 # Custom CSS for Premium Look
 st.markdown("""
 <style>
@@ -74,6 +99,16 @@ PROMPT_TEMPLATES = {
     ),
 }
 
+# ── Model Registry ────────────────────────────────────────────────────────────
+# Keys are real Hugging Face model IDs (passed to from_pretrained);
+# values are the human-readable labels shown in the sidebar.
+MODEL_OPTIONS = {
+    "google/medgemma-1.5-4b-it": "MedGemma 1.5 4B · multimodal · current (Apr 2026)",
+    "google/medgemma-4b-it": "MedGemma 1 4B · multimodal · legacy (Oct 2025)",
+    "google/medgemma-27b-text-it": "MedGemma 1 27B · TEXT ONLY, no images",
+    "google/medgemma-27b-it": "MedGemma 1 27B · multimodal · needs ~24GB VRAM",
+}
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("<h1 style='color: #2e86de;'>INNOVDOC</h1>", unsafe_allow_html=True)
@@ -81,15 +116,21 @@ with st.sidebar:
     st.divider()
 
     st.header("Settings")
-    hf_token = st.text_input("Hugging Face Token", type="password", value=os.getenv("HF_TOKEN", ""))
+    hf_token = st.text_input(
+        "Hugging Face Token",
+        type="password",
+        value=resolve_hf_token(),
+        help="Resolved from HF_TOKEN env var, then Kaggle Secret, then local hf_token.txt.",
+    )
     model_choice = st.selectbox(
         "Select Model",
-        [
-            "google/medgemma-1.5-4b-it",
-            "google/medgemma-4b-it",
-            "google/medgemma-27b-it"
-        ],
-        help="MedGemma 1.5 supports multimodal analysis (images + text)."
+        list(MODEL_OPTIONS.keys()),
+        format_func=lambda m: MODEL_OPTIONS[m],
+        help=(
+            "1.5 adds 3D CT/MRI volumes, whole-slide pathology, anatomical "
+            "localization and multi-timepoint analysis. The 27B has no 1.5 "
+            "release — Google kept it at version 1."
+        ),
     )
 
     st.divider()

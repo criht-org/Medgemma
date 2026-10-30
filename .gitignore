@@ -1,0 +1,26 @@
+# Secrets — NEVER commit
+hf_token.txt
+*.token
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Model caches / artifacts
+Medgemma
+*.pt
+*.bin
+*.safetensors
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local tooling (separate repo)
+AIEvaluationTool/

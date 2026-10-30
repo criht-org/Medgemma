@@ -1,5 +1,16 @@
 [server]
-address = "127.0.0.1"
+# MUST be 0.0.0.0 for the CeRAI AI Evaluation Tool to reach this app.
+# The tool's Selenium Chrome nodes run inside Docker, so 127.0.0.1 on the
+# host is unreachable from them (they come in via host.docker.internal).
+address = "0.0.0.0"
+headless = true
+maxUploadSize = 200
+enableXsrfProtection = true
 
 [browser]
-serverAddress = "127.0.0.1"
+serverAddress = "localhost"
+serverPort = 8501
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
