@@ -1,4 +1,6 @@
-transformers>=4.50.0
+# transformers >= 5.15 gives Gemma 4 / MedGemma 2 support
+# (thinking mode + tool-call parsing); 5.15+ required for MedGemma 2.
+transformers>=5.15.0
 torch
 accelerate
 pillow

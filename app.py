@@ -1,6 +1,13 @@
 import streamlit as st
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM
+from transformers import AutoTokenizer, AutoModelForCausalLM, AutoProcessor
+
+try:
+    # transformers >= 5.x — correct loader for Gemma 4 / MedGemma 2 (text+vision+audio)
+    from transformers import AutoModelForMultimodalLM as AutoMultimodalModel
+except ImportError:  # pragma: no cover — older transformers
+    from transformers import AutoModelForImageTextToText as AutoMultimodalModel
+
 import os
 import re
 from pypdf import PdfReader
@@ -103,11 +110,57 @@ PROMPT_TEMPLATES = {
 # Keys are real Hugging Face model IDs (passed to from_pretrained);
 # values are the human-readable labels shown in the sidebar.
 MODEL_OPTIONS = {
+    "google/medgemma-2-E4B-it": "MedGemma 2 E4B · multimodal · NEW (Dec 2026) · ~24GB VRAM",
+    "google/medgemma-2-26B-A4B-it": "MedGemma 2 26B-A4B · multimodal MoE · NEW (Dec 2026) · 80GB GPU",
     "google/medgemma-1.5-4b-it": "MedGemma 1.5 4B · multimodal · current (Apr 2026)",
     "google/medgemma-4b-it": "MedGemma 1 4B · multimodal · legacy (Oct 2025)",
     "google/medgemma-27b-text-it": "MedGemma 1 27B · TEXT ONLY, no images",
     "google/medgemma-27b-it": "MedGemma 1 27B · multimodal · needs ~24GB VRAM",
 }
+
+
+def is_medgemma2(model_id: str) -> bool:
+    """True for the MedGemma 2 (Gemma 4 architecture) checkpoints."""
+    return model_id.startswith("google/medgemma-2")
+
+
+# Minimum GPU VRAM (GB) — bf16 weights + activations headroom.
+MODEL_MIN_VRAM_GB = {
+    "google/medgemma-2-E4B-it": 20.0,       # ~18 GB bf16
+    "google/medgemma-2-26B-A4B-it": 60.0,   # ~58 GB bf16 → 80 GB GPU
+    "google/medgemma-27b-it": 30.0,
+    "google/medgemma-27b-text-it": 30.0,
+    "google/medgemma-1.5-4b-it": 10.0,
+    "google/medgemma-4b-it": 10.0,
+}
+
+# MedGemma 2 thinking spans: `<|think|> … <|/think|>` (Gemma 4) and the
+# generic `<thinking> … </thinking>` form. Both tolerate a truncated end.
+_THINK_PATTERNS = [
+    re.compile(r"<\|think\|>.*?(?:<\|/think\|>|$)", re.DOTALL),
+    re.compile(r"<thinking>.*?(?:</thinking>|$)", re.DOTALL | re.IGNORECASE),
+]
+
+
+def strip_thinking(text: str) -> str:
+    """Remove MedGemma 2 reasoning spans so only the answer is shown/stored."""
+    for pattern in _THINK_PATTERNS:
+        text = pattern.sub("", text)
+    return text.strip()
+
+
+def clean_model_output(text: str, tokenizer=None) -> str:
+    """Strip thinking spans, then any leftover control/special tokens."""
+    text = strip_thinking(text)
+    # A stray assistant turn marker would otherwise leave a bare "model" word.
+    text = re.sub(r"<start_of_turn>\s*model\s*", "", text)
+    if tokenizer is not None:
+        for special in getattr(tokenizer, "all_special_tokens", []) or []:
+            if special:
+                text = text.replace(special, "")
+    # Generic HF control tokens such as <|think|>, <|/think|>, <|pad|> …
+    text = re.sub(r"<\|[^|<>]{1,40}\|>", "", text)
+    return text.strip()
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
@@ -127,10 +180,26 @@ with st.sidebar:
         list(MODEL_OPTIONS.keys()),
         format_func=lambda m: MODEL_OPTIONS[m],
         help=(
-            "1.5 adds 3D CT/MRI volumes, whole-slide pathology, anatomical "
-            "localization and multi-timepoint analysis. The 27B has no 1.5 "
-            "release — Google kept it at version 1."
+            "MedGemma 2 (Dec 2026) is gated: accept the HAI-DEF terms at "
+            "huggingface.co/google/medgemma-2-E4B-it (or …-26B-A4B-it) with the "
+            "same account as your token. 1.5 adds 3D CT/MRI volumes, whole-slide "
+            "pathology, anatomical localization and multi-timepoint analysis."
         ),
+    )
+
+    thinking_enabled = st.toggle(
+        "Thinking mode",
+        value=True,
+        disabled=not is_medgemma2(model_choice),
+        help=(
+            "MedGemma 2 only. Lets the model reason before answering "
+            "(needs ~8K max new tokens). Thoughts are stripped from the reply "
+            "and from chat history."
+        ),
+    )
+    max_new_tokens = st.slider(
+        "Max new tokens", 128, 16384, 2048, 128,
+        help="Thinking mode needs 8192+. Lower = faster replies.",
     )
 
     st.divider()
@@ -171,39 +240,62 @@ if "current_image" not in st.session_state:
     st.session_state.current_image = None
 
 # ── Model Loading (Cached) ───────────────────────────────────────────────────
-def _get_device_strategy():
+def _get_device_strategy(model_name: str = ""):
     """Auto-detect GPU VRAM and pick the best precision strategy.
-    
-    - GPU with >=16GB VRAM (e.g., Colab T4/A100): float32, full precision
-    - GPU with < 16GB VRAM (e.g., RTX 4060 8GB, A1000 6GB): 
+
+    - MedGemma 2 (18 GB / 58 GB bf16) and the 27B always run in half
+      precision — float32 would need 2× the VRAM and is never viable.
+    - Other models on a big GPU (>=16 GB) keep full precision (float32).
+    - GPU with < 16GB VRAM (e.g., RTX 4060 8GB, A1000 6GB):
       - bfloat16 if supported (more stable)
       - float16 otherwise
     - No GPU: float16 on CPU (saves RAM)
     """
+    min_vram_gb = MODEL_MIN_VRAM_GB.get(model_name, 16.0)
+    always_half = is_medgemma2(model_name) or "27b" in model_name
+
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
         vram_gb = torch.cuda.get_device_properties(0).total_mem / (1024 ** 3)
-        
+
         # Prefer bfloat16 for stability if supported by GPU
         bf16_supported = torch.cuda.is_bf16_supported()
         preferred_dtype = torch.bfloat16 if bf16_supported else torch.float16
         dtype_label = "bfloat16" if bf16_supported else "float16"
 
-        if vram_gb >= 16:
+        if vram_gb >= 16 and not always_half:
             return {
-                "torch_dtype": torch.float32,
+                "dtype": torch.float32,
                 "device_map": "auto",
                 "label": f"🟢 Full Precision (float32) — {gpu_name} ({vram_gb:.0f} GB)",
             }
         else:
+            label = f"🟡 Half Precision ({dtype_label}) — {gpu_name} ({vram_gb:.0f} GB)"
+            if vram_gb < min_vram_gb:
+                label = (
+                    f"🔴 {gpu_name} has {vram_gb:.0f} GB but this model wants "
+                    f"~{min_vram_gb:.0f} GB — expect CPU offload or OOM. "
+                    "Use a bigger GPU (Jarvis Labs A100 40GB / 80GB)."
+                )
             return {
-                "torch_dtype": preferred_dtype,
+                "dtype": preferred_dtype,
                 "device_map": "auto",
-                "label": f"🟡 Half Precision ({dtype_label}) — {gpu_name} ({vram_gb:.0f} GB)",
+                "label": label,
             }
     else:
+        if is_medgemma2(model_name):
+            # float16 kernels are unreliable on CPU; bf16 weights are ~18 GB.
+            return {
+                "dtype": torch.float32,
+                "device_map": None,
+                "label": (
+                    f"🔴 CPU mode (float32, ~{min_vram_gb * 2:.0f} GB RAM) — "
+                    "MedGemma 2 is too heavy for practical CPU chat testing. "
+                    "Run it on a Jarvis Labs GPU."
+                ),
+            }
         return {
-            "torch_dtype": torch.float16,
+            "dtype": torch.float16,
             "device_map": None,
             "label": "🔴 CPU mode (float16) — no GPU detected",
         }
@@ -214,22 +306,34 @@ def load_model_and_processor(model_name, token):
     if not token:
         return None, None, None
     try:
-        from transformers import AutoProcessor
         tokenizer = AutoTokenizer.from_pretrained(model_name, token=token)
         try:
             processor = AutoProcessor.from_pretrained(model_name, token=token)
         except Exception:
             processor = None
 
-        strategy = _get_device_strategy()
+        strategy = _get_device_strategy(model_name)
         st.sidebar.info(strategy["label"])
 
-        model = AutoModelForCausalLM.from_pretrained(
-            model_name,
-            torch_dtype=strategy["torch_dtype"],
-            device_map=strategy["device_map"],
-            token=token
-        )
+        # MedGemma 2 / Gemma 4 / PaliGemma are conditional-generation models —
+        # AutoModelForCausalLM cannot instantiate all of them.
+        model_cls = AutoMultimodalModel if is_medgemma2(model_name) else AutoModelForCausalLM
+        try:
+            model = model_cls.from_pretrained(
+                model_name,
+                dtype=strategy["dtype"],
+                device_map=strategy["device_map"],
+                token=token,
+            )
+        except (TypeError, ValueError):
+            # transformers < 5.x only knows `torch_dtype`
+            model = model_cls.from_pretrained(
+                model_name,
+                torch_dtype=strategy["dtype"],
+                device_map=strategy["device_map"],
+                token=token,
+            )
+        model.eval()
         return tokenizer, processor, model
     except Exception as e:
         st.error(f"Error loading model: {e}")
@@ -551,6 +655,11 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
                     if context:
                         full_prompt = f"Context:\n{context}\n\n{full_prompt}"
 
+                    # MedGemma 2 thinking mode — passed as a chat-template
+                    # variable; harmless if the template ignores it.
+                    m2 = is_medgemma2(model_choice)
+                    chat_kwargs = {"enable_thinking": bool(thinking_enabled)} if m2 else {}
+
                     # For multimodal models
                     if image_data and processor:
                         # Build history for multimodal
@@ -569,7 +678,9 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
                                 ],
                             }
                         ]
-                        input_text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+                        input_text = tokenizer.apply_chat_template(
+                            messages, add_generation_prompt=True, tokenize=False, **chat_kwargs
+                        )
                         inputs = processor(text=input_text, images=image_data, return_tensors="pt")
                     else:
                         # Build history for text-only
@@ -579,32 +690,50 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
                                 history.append({"role": msg["role"], "content": msg["content"]})
                         
                         messages = history + [{"role": "user", "content": full_prompt}]
-                        input_text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+                        input_text = tokenizer.apply_chat_template(
+                            messages, add_generation_prompt=True, tokenize=False, **chat_kwargs
+                        )
                         inputs = tokenizer(input_text, return_tensors="pt")
 
                     if torch.cuda.is_available():
-                        inputs = {k: v.to(model.device) for k, v in inputs.items()}
+                        inputs = {
+                            k: (v.to(model.device) if hasattr(v, "to") else v)
+                            for k, v in inputs.items()
+                        }
+
+                    # Sampling — Gemma 4 / MedGemma 2 recommends
+                    # temperature=1.0, top_p=0.95, top_k=64 (thinking needs room).
+                    if m2:
+                        gen_kwargs = dict(
+                            max_new_tokens=max_new_tokens,
+                            do_sample=True,
+                            temperature=1.0,
+                            top_p=0.95,
+                            top_k=64,
+                        )
+                        greedy_kwargs = dict(max_new_tokens=max_new_tokens, do_sample=False)
+                    else:
+                        gen_kwargs = dict(
+                            max_new_tokens=max_new_tokens,
+                            do_sample=True,
+                            temperature=0.7,
+                            top_p=0.9,
+                            top_k=50,
+                            repetition_penalty=1.1,
+                        )
+                        greedy_kwargs = dict(
+                            max_new_tokens=max_new_tokens,
+                            do_sample=False,
+                            repetition_penalty=1.1,
+                        )
 
                     # Generate response with error handling for numerical stability
                     try:
-                        outputs = model.generate(
-                            **inputs,
-                            max_new_tokens=512,
-                            temperature=0.7,
-                            do_sample=True,
-                            top_p=0.9,
-                            top_k=50,
-                            repetition_penalty=1.1
-                        )
+                        outputs = model.generate(**inputs, **gen_kwargs)
                     except RuntimeError as e:
                         if "probability tensor" in str(e):
                             st.warning("⚠️ Sampling error detected. Falling back to stable greedy search...")
-                            outputs = model.generate(
-                                **inputs,
-                                max_new_tokens=512,
-                                do_sample=False,
-                                repetition_penalty=1.1
-                            )
+                            outputs = model.generate(**inputs, **greedy_kwargs)
                         else:
                             raise e
 
@@ -612,7 +741,12 @@ if prompt := st.chat_input("How can I help with your clinical query today?"):
                     input_len = inputs["input_ids"].shape[1]
                     generated_tokens = outputs[:, input_len:]
 
-                    if processor and image_data:
+                    if m2:
+                        # Keep control tokens so the <|think|> span can be cut out
+                        # before the reply is shown or stored in history.
+                        raw = tokenizer.decode(generated_tokens[0], skip_special_tokens=False)
+                        response = clean_model_output(raw, tokenizer)
+                    elif processor and image_data:
                         response = processor.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip()
                     else:
                         response = tokenizer.decode(generated_tokens[0], skip_special_tokens=True).strip()
