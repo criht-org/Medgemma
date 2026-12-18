@@ -1,5 +1,7 @@
 # Secrets — NEVER commit
 hf_token.txt
+jarvis_key.txt
+medgemma_deploy.zip
 *.token
 .env
 
@@ -24,3 +26,7 @@ Thumbs.db
 
 # Local tooling (separate repo)
 AIEvaluationTool/
+
+# Logs / runtime output
+*.log
+*.err.log

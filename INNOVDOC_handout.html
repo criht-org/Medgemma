@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>INNOVDOC — Presentation Handout</title>
+<style>
+  :root{
+    --ink:#111418; --muted:#6b7280; --faint:#9ca3af;
+    --line:#e6e8eb; --accent:#2e86de; --soft:#f7f8fa; --wash:#eef5fd;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:#fff; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.65;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:64px 28px 96px;}
+
+  header.doc{border-bottom:2px solid var(--ink); padding-bottom:26px; margin-bottom:8px;}
+  .eyebrow{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:650; margin:0 0 12px;}
+  h1{font-size:44px; line-height:1.08; font-weight:660; letter-spacing:-.03em; margin:0 0 14px;}
+  .sub{font-size:17px; color:var(--muted); margin:0 0 18px; max-width:64ch;}
+  .meta{display:flex; flex-wrap:wrap; gap:10px 26px; font-size:12.5px; color:var(--faint); letter-spacing:.03em;}
+  .meta b{color:var(--muted); font-weight:600;}
+
+  h2{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:56px 0 6px; padding-top:22px; border-top:1px solid var(--line);}
+  h2 .n{color:var(--faint); font-weight:500; font-size:16px; margin-right:12px; font-variant-numeric:tabular-nums;}
+  h3{font-size:18px; font-weight:640; margin:30px 0 8px; letter-spacing:-.01em;}
+  h4{font-size:15px; font-weight:640; margin:20px 0 6px;}
+  p{font-size:15.5px; color:#3f4650; margin:0 0 14px;}
+  ul,ol{margin:0 0 16px; padding-left:22px;}
+  li{font-size:15.5px; color:#3f4650; margin-bottom:7px;}
+  li b, p b{color:var(--ink); font-weight:620;}
+  strong{color:var(--ink);}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.88em; background:var(--soft); padding:1px 5px; border-radius:3px; color:#374151;}
+  a{color:var(--accent);}
+
+  .toc{background:var(--soft); border:1px solid var(--line); padding:22px 26px; margin:30px 0 10px;}
+  .toc ol{columns:2; column-gap:38px; margin:0; padding-left:20px;}
+  .toc li{font-size:14px; margin-bottom:5px; break-inside:avoid;}
+  .toc a{color:var(--ink); text-decoration:none;}
+  .toc a:hover{color:var(--accent);}
+
+  table{border-collapse:collapse; width:100%; font-size:14px; margin:14px 0 22px;}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:650; border-bottom:1.5px solid var(--line);}
+  td b{font-weight:630;}
+  tr.hi td{background:var(--wash);}
+  .num{font-variant-numeric:tabular-nums;}
+
+  .callout{border-left:2px solid var(--accent); background:var(--soft); padding:14px 20px; margin:18px 0; font-size:14.5px; color:#3f4650;}
+  .callout b{color:var(--ink);}
+  .warn{border-left-color:#d97706; background:#fffbeb;}
+  .warn b{color:#92400e;}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0 22px;}
+  .box{border:1px solid var(--line); padding:15px 18px;}
+  .box h4{margin:0 0 6px;}
+  .box p{margin:0; font-size:13.5px; color:var(--muted);}
+  .tag{display:inline-block; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); font-weight:650; margin-bottom:7px;}
+
+  .ctrl{border-top:1px solid var(--line); padding:20px 0;}
+  .ctrl:last-of-type{border-bottom:1px solid var(--line);}
+  .ctrl h4{margin:0 0 3px; font-size:16.5px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  .ctrl .kind{font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); font-weight:600;}
+  .ctrl .range{font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px; color:var(--accent); background:var(--wash); padding:1px 7px; border-radius:3px;}
+  .ctrl p{margin:6px 0 8px; font-size:14.5px;}
+  .ctrl ul{margin:0 0 4px; padding-left:20px;}
+  .ctrl li{font-size:14px; margin-bottom:5px;}
+
+  footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); font-size:13px; color:var(--faint);}
+  footer a{color:var(--muted);}
+
+  @media print{
+    .wrap{max-width:none; padding:0 14mm;}
+    h2{page-break-after:avoid; margin-top:34px;}
+    .ctrl, table, .box, .callout{page-break-inside:avoid;}
+    a{color:var(--ink); text-decoration:none;}
+    body{font-size:11pt;}
+  }
+  @media (max-width:700px){
+    .toc ol{columns:1;}
+    .grid{grid-template-columns:1fr;}
+    h1{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <p class="eyebrow">Reading companion · Handout</p>
+  <h1>INNOVDOC &amp; MedGemma&nbsp;2</h1>
+  <p class="sub">
+    Background reading for the walkthrough presentation — the model family, its applications,
+    and every control in the Streamlit sidebar, explained in full.
+  </p>
+  <div class="meta">
+    <span><b>Companion to</b> INNOVDOC_walkthrough.html</span>
+    <span><b>Slides</b> 20</span>
+    <span><b>Controls covered</b> 11</span>
+    <span><b>Prepared</b> 18 Dec 2026</span>
+    <span><b>Author of app</b> Dr. R. K. Ramanan</span>
+  </div>
+</header>
+
+<div class="toc">
+  <ol>
+    <li><a href="#s1">What INNOVDOC is</a></li>
+    <li><a href="#s2">MedGemma: the lineage</a></li>
+    <li><a href="#s3">What's new in MedGemma 2</a></li>
+    <li><a href="#s4">How the model is built</a></li>
+    <li><a href="#s5">The model lineup — is there a bigger one?</a></li>
+    <li><a href="#s6">Full specifications</a></li>
+    <li><a href="#s7">Benchmarks</a></li>
+    <li><a href="#s8">Applications</a></li>
+    <li><a href="#s9">Limits &amp; intended use</a></li>
+    <li><a href="#s10">The sidebar: all 11 controls</a></li>
+    <li><a href="#s11">Temperature (slide-only)</a></li>
+    <li><a href="#s12">Grounding DINO: does it work?</a></li>
+    <li><a href="#s13">Glossary</a></li>
+    <li><a href="#s14">Sources &amp; likely questions</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s1"><span class="n">01</span>What INNOVDOC is</h2>
+
+<p>
+A single chat box that accepts clinical files and answers questions about them.
+It is a <b>Streamlit</b> application running on <b>PyTorch</b>, loading MedGemma 2 from
+Hugging Face through <code>transformers &gt;= 5.15</code>.
+</p>
+
+<div class="grid">
+  <div class="box"><span class="tag">Input</span><h4>Multimodal case files</h4>
+    <p>PDF, PNG, JPG, JPEG, TXT, DICOM (<code>.dcm</code>), CSV, XLSX, XLS — 200 MB per file.</p></div>
+  <div class="box"><span class="tag">Reasoning</span><h4>MedGemma 2 chat</h4>
+    <p>Instruction-tuned on Gemma 4, with an optional thinking pass before the visible answer.</p></div>
+  <div class="box"><span class="tag">Modes</span><h4>Three prompt templates</h4>
+    <p>General Analysis, Localization, Detailed Report — each reshapes the instruction sent with your question.</p></div>
+  <div class="box"><span class="tag">Optional</span><h4>Grounding DINO detector</h4>
+    <p>A separate, general-purpose vision model that draws bounding boxes. Independent of MedGemma — see §12.</p></div>
+</div>
+
+<div class="callout">
+  <b>Key architectural fact:</b> MedGemma 2 outputs <b>text only</b>. It never emits pixels or boxes itself.
+  Any bounding box you see comes either from Grounding DINO (Detection Mode) or from the model
+  <em>describing coordinates in prose</em> under the Localization / Detailed Report templates.
+</div>
+
+<h3>How a request flows</h3>
+<ol>
+  <li>You pick a model, thinking mode, token limit and prompt template in the sidebar.</li>
+  <li>You upload a case file. It is parsed by type — PDF text, DICOM header + rendered pixels, image passed straight through, table summarised.</li>
+  <li>Optionally, Grounding DINO runs on the image and draws boxes <em>before</em> the chat reply.</li>
+  <li>The template wraps your question, the chat template applies it, and <code>model.generate()</code> runs with mode-specific sampling.</li>
+  <li>Any <code>&lt;|think|&gt;…&lt;|/think|&gt;</code> span is stripped from the reply <em>and</em> from the stored history.</li>
+</ol>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s2"><span class="n">02</span>MedGemma: the lineage</h2>
+
+<p>
+MedGemma is Google's open collection of Gemma variants trained for medical text and image
+comprehension. Three generations exist, and the differences matter when someone asks
+“which one is this?”.
+</p>
+
+<table>
+  <tr><th>Generation</th><th>Released</th><th>Base</th><th>Checkpoints</th><th>Notes</th></tr>
+  <tr>
+    <td><b>MedGemma 1</b></td><td>May–Jul 2025</td><td>Gemma 3</td>
+    <td><code>medgemma-4b-it</code><br /><code>medgemma-27b-it</code><br /><code>medgemma-27b-text-it</code></td>
+    <td>Passive multimodal QA. The 27B is text+vision; the 27B-text is text-only.</td>
+  </tr>
+  <tr>
+    <td><b>MedGemma 1.5</b></td><td>Jan 2026</td><td>Gemma 3</td>
+    <td><code>medgemma-1.5-4b-it</code></td>
+    <td>Adds 3D CT/MRI volumes, whole-slide pathology, anatomical localisation, multi-timepoint analysis. Still no native tool calling.</td>
+  </tr>
+  <tr class="hi">
+    <td><b>MedGemma 2</b></td><td><b>3 Dec 2026</b></td><td><b>Gemma 4</b></td>
+    <td><code>medgemma-2-E4B-it</code><br /><code>medgemma-2-26B-A4B-it</code></td>
+    <td><b>This is what INNOVDOC runs.</b> Adds thinking, native tool calling, grounding and citations.</td>
+  </tr>
+</table>
+
+<div class="callout">
+  <b>Why the confusion:</b> <code>google/medgemma-27b-it</code> is a <b>bigger number (27B) but an older model</b>.
+  It is MedGemma 1 on Gemma 3 — no thinking, no native tool calling. It sits in the INNOVDOC dropdown as a
+  legacy option. <b>It is not part of MedGemma 2.</b>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s3"><span class="n">03</span>What's new in MedGemma 2</h2>
+
+<p>
+Google's stated shift: <em>“MedGemma 2 moves MedGemma from passive multimodal question answering to
+reasoning-capable models built for real-world clinical workflows.”</em>
+</p>
+
+<h4>1. Native medical tool calling</h4>
+<p>
+Chain-of-thought reasoning combined with structured function calling. The model can recognise that it
+needs more information, invoke a tool, and process the result across several turns. It generates
+<b>SQL</b>, <b>HL7 FHIR</b> queries and <b>Python</b> for external execution. This makes it the
+orchestration backbone of a clinical agent rather than just an answerer.
+</p>
+
+<h4>2. Clinical grounding and citations</h4>
+<p>
+Trained to anchor answers in supplied references — institutional guidelines, biomedical literature —
+and to <b>cite the passage</b>, so a clinician can check the claim against the source. This is
+retrieval-augmented generation (RAG) with explicit attribution.
+</p>
+
+<h4>3. Code generation for clinical calculations</h4>
+<p>
+Writes Python that evaluates clinical scores and formulas, which a developer runs in an isolated
+sandbox and validates before deployment. Evaluated on MedCalc-Bench.
+</p>
+
+<h4>4. Native medical audio (E4B only)</h4>
+<p>
+Transcribes developer-supplied medical audio through a fine-tuned Gemma 4 audio encoder (~300M params),
+removing a separate speech-to-text step. <b>It processes supplied audio only</b> — no live recording,
+no streaming microphone, no ambient listening.
+</p>
+
+<h4>5. Long-context EHR understanding</h4>
+<p>
+Validated across <b>128K-token</b> context windows, for longitudinal records and long documents.
+</p>
+
+<div class="callout">
+  <b>Unchanged:</b> the Gemma 4 base architecture itself. Google states there are
+  <b>no modifications to the Gemma 4 architecture</b> — MedGemma 2 is post-training on de-identified,
+  licensed medical data starting from Gemma 4.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s4"><span class="n">04</span>How the model is built</h2>
+
+<h3>Mixture-of-Experts, in plain terms</h3>
+<p>
+The 26B model is <b>not</b> a dense 26B. It routes each token through only a few of its many “expert”
+sub-networks:
+</p>
+<ul>
+  <li><b>25.2B total parameters</b> — all of them exist on disk and must fit in VRAM.</li>
+  <li><b>~3.8B active per token</b> — only a fraction compute for any given word.</li>
+  <li><b>8 active experts out of 128, plus 1 shared expert</b> that always participates.</li>
+</ul>
+<p>
+This is why the name is <b>A4B</b> — <em>Active 4B</em>. The benefit Google claims: significantly more
+clinical capability than a real 4B model, but <b>faster responses and higher throughput than a dense 26B</b>
+would give. The cost: you still pay for 25.2B parameters of memory (~58 GB at 16-bit) even though only
+4B are working at any instant.
+</p>
+
+<h3>The two designs compared</h3>
+<table>
+  <tr><th></th><th>E4B</th><th>26B MoE (A4B)</th></tr>
+  <tr><td>Design</td><td>Dense</td><td>Mixture-of-Experts</td></tr>
+  <tr><td>Layers</td><td class="num">42</td><td class="num">30</td></tr>
+  <tr><td>Sliding window</td><td class="num">512 tokens</td><td class="num">1,024 tokens</td></tr>
+  <tr><td>Vision encoder</td><td class="num">~150M</td><td class="num">~550M</td></tr>
+  <tr><td>Audio encoder</td><td class="num">~300M</td><td>none</td></tr>
+</table>
+
+<div class="callout">
+  <b>Vocabulary is 262K for both</b> — unusually large, which is part of why the tokenizer sometimes
+  produces the subword artefacts you'll see in §12.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s5"><span class="n">05</span>The model lineup — is there a bigger one?</h2>
+
+<p class="sub" style="font-size:16px; color:var(--ink); margin-bottom:18px;">
+<b>Short answer: no.</b> MedGemma 2 has exactly two sizes, and 26B MoE is the largest.
+</p>
+
+<p>
+Google's model card states MedGemma 2 “is released as two instruction-tuned checkpoints,” and the
+Hugging Face API returns exactly two <code>medgemma-2-*</code> repositories
+(created 1 Dec 2026). There are <b>three downloadable builds</b>, because one of them is a
+re-quantisation of an existing size rather than a new model.
+</p>
+
+<table>
+  <tr><th>Build</th><th>Parameters</th><th>Memory (bf16)</th><th>Target</th></tr>
+  <tr class="hi">
+    <td><b>26B MoE (A4B)</b><br /><span style="color:var(--muted);font-size:13px"><code>google/medgemma-2-26B-A4B-it</code></span></td>
+    <td>25.2B total · 3.8B active<br /><span style="color:var(--muted);font-size:13px">8/128 experts + 1 shared</span></td>
+    <td><b>~58 GB</b><br /><span style="color:var(--muted);font-size:13px">needs 80 GB+ GPU</span></td>
+    <td>Hospital on-prem, private cloud / VPC, local hosting</td>
+  </tr>
+  <tr>
+    <td><b>E4B</b><br /><span style="color:var(--muted);font-size:13px"><code>google/medgemma-2-E4B-it</code></span></td>
+    <td>~8B total · 4.5B effective<br /><span style="color:var(--muted);font-size:13px">dense</span></td>
+    <td><b>~18 GB</b><br /><span style="color:var(--muted);font-size:13px">needs 24 GB+ GPU</span></td>
+    <td>Offline workstations, full-precision fine-tuning</td>
+  </tr>
+  <tr>
+    <td><b>E4B .litertlm</b><br /><span style="color:var(--muted);font-size:13px">4-bit mixed precision</span></td>
+    <td>same as E4B</td>
+    <td><b>~4–5 GB</b><br /><span style="color:var(--muted);font-size:13px">12 GB+ device</span></td>
+    <td>Phones, tablets, desktops via LiteRT-LM (CPU, GPU, Pixel TPU)</td>
+  </tr>
+</table>
+
+<h4>So why does “27B” keep coming up?</h4>
+<ul>
+  <li><b><code>medgemma-27b-it</code> is MedGemma 1</b> — Gemma 3 base, May 2025. Numerically larger than 26B, generationally older.</li>
+  <li>It has <b>no thinking mode and no native tool calling</b>, so it cannot do what MedGemma 2 does.</li>
+  <li>It remains useful for medical image <em>classification</em>, which Google notes MedGemma 1.5 still covers well.</li>
+  <li>For classification-only work Google actually recommends <b>MedSigLIP</b>, not any of these.</li>
+</ul>
+
+<div class="callout warn">
+  <b>Expected follow-up question:</b> <em>“Will there be a 70B?”</em> — Nothing is announced.
+  As of the December 2026 model card, <b>26B MoE is the ceiling</b>, and Google positions it explicitly
+  as the on-premises/server option against E4B for edge.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s6"><span class="n">06</span>Full specifications</h2>
+
+<table>
+  <tr><th>Property</th><th>MedGemma 2 E4B</th><th>MedGemma 2 26B MoE (A4B)</th></tr>
+  <tr><td>Model type</td><td>Decoder-only Transformer, dense</td><td>Decoder-only Transformer, MoE</td></tr>
+  <tr><td>Total parameters</td><td class="num">~8B incl. per-layer embeddings</td><td class="num">25.2B</td></tr>
+  <tr><td>Effective / active</td><td class="num">4.5B effective</td><td class="num">3.8B active per token</td></tr>
+  <tr><td>Layers</td><td class="num">42</td><td class="num">30</td></tr>
+  <tr><td>Sliding window</td><td class="num">512 tokens</td><td class="num">1,024 tokens</td></tr>
+  <tr><td>Experts</td><td>— (dense)</td><td class="num">8 active / 128 total + 1 shared</td></tr>
+  <tr><td>Context length</td><td class="num">128K validated</td><td class="num">128K validated (256K rated)</td></tr>
+  <tr><td>Vocabulary</td><td class="num">262K</td><td class="num">262K</td></tr>
+  <tr><td>Vision encoder</td><td class="num">~150M</td><td class="num">~550M</td></tr>
+  <tr><td>Audio encoder</td><td class="num">~300M</td><td>none</td></tr>
+  <tr class="hi"><td><b>Input modalities</b></td><td>Text, vision (images, volumes, video), <b>audio</b></td><td>Text, vision (images, volumes, video)</td></tr>
+  <tr><td>Output modality</td><td>Text only</td><td>Text only</td></tr>
+  <tr><td>Inference memory (16-bit)</td><td class="num">~18 GB</td><td class="num">~58 GB</td></tr>
+  <tr><td>Recommended hardware</td><td class="num">24 GB+ (L4, RTX 4090, 24 GB+ MacBook Pro)</td><td class="num">80 GB+ (RTX PRO 6000, H100, A100)</td></tr>
+  <tr><td>Compute requirement</td><td>Medium</td><td>High</td></tr>
+  <tr><td>Model version</td><td class="num">2.0.0</td><td class="num">2.0.0</td></tr>
+</table>
+
+<h4>When to choose which</h4>
+<ul>
+  <li><b>26B MoE</b> — multi-step clinical reasoning and tool use; high-throughput multi-user or batch serving.</li>
+  <li><b>E4B (16-bit)</b> — uncompressed quality with zero quantisation loss; full-precision fine-tuning and evaluation; the reference for the 4-bit build.</li>
+  <li><b>E4B .litertlm</b> — exploring offline mobile/desktop apps, local prototyping, or exporting a fine-tuned model.</li>
+</ul>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s7"><span class="n">07</span>Benchmarks</h2>
+
+<p>
+MedGemma 2 evaluated against its own foundation model, Gemma 4, at both sizes.
+These are the numbers to have ready if anyone asks “how much better is it?”.
+</p>
+
+<table>
+  <tr><th>Benchmark</th><th>Metric</th><th>M2 E4B</th><th>Gemma 4 E4B</th><th>M2 26B</th><th>Gemma 4 26B</th></tr>
+  <tr class="hi"><td><b>MedAgentBench</b></td><td>Success rate</td><td class="num">53.3</td><td class="num">48.7</td><td class="num">86.3</td><td class="num">81.3</td></tr>
+  <tr><td>AgentEHR (common)</td><td>F1</td><td class="num">27.7</td><td class="num">10.2</td><td class="num">30.7</td><td class="num">23.5</td></tr>
+  <tr><td>AgentEHR (rare)</td><td>F1</td><td class="num">23.3</td><td class="num">7.1</td><td class="num">26.5</td><td class="num">22.5</td></tr>
+  <tr><td>ClinSeek-Bench *</td><td>F1</td><td class="num">44.0</td><td class="num">33.5</td><td class="num">49.1</td><td class="num">47.2</td></tr>
+  <tr class="hi"><td><b>MedCalc-Bench Verified</b></td><td>Accuracy</td><td class="num">59.1</td><td class="num">37.9</td><td class="num">72.8</td><td class="num">66.2</td></tr>
+</table>
+<p style="font-size:13.5px; color:var(--muted);">* Evaluated with no web search used.</p>
+
+<h4>How to read these</h4>
+<ul>
+  <li><b>Biggest single jump:</b> E4B on AgentEHR-common F1 — <b>27.7 vs 10.2</b>, roughly 2.7× the base model.</li>
+  <li><b>26B wins everything</b>, but the gap over Gemma 4 is often modest (81.3 → 86.3 on MedAgentBench).</li>
+  <li><b>The small model improves proportionally more</b> — the training lifts E4B harder than 26B.</li>
+  <li>Google's blog states relative gains of <b>+6% (26B) / +9% (E4B)</b> on MedAgentBench,
+      <b>+31% (26B) / &gt;2.5× F1 (E4B)</b> on AgentEHR, <b>+10% / +56%</b> on MedCalc-Bench,
+      and <b>+5% / +11%</b> on grounded clinical QA.</li>
+</ul>
+
+<div class="callout">
+  <b>Caveat to state aloud:</b> these are benchmark scores, not clinical outcomes.
+  None of them establishes diagnostic validity.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s8"><span class="n">08</span>Applications</h2>
+
+<p>Four official use-case families from Google's Health AI Developer Foundations.</p>
+
+<div class="grid">
+  <div class="box"><span class="tag">01</span><h4>Medical image interpretation</h4>
+    <p>Generate reports or answer natural-language questions about 2D images across <b>radiology, dermatology, ophthalmology and pathology</b>. This is the family INNOVDOC's chat box belongs to.</p></div>
+  <div class="box"><span class="tag">02</span><h4>Clinical reasoning over text</h4>
+    <p>Patient interviewing, triaging, clinical decision support, summarisation, and extracting structure from unstructured notes and <b>FHIR</b> records.</p></div>
+  <div class="box"><span class="tag">03</span><h4>Agentic clinical workflows</h4>
+    <p>The reasoning backbone of agents that query patient records, compute clinical scores with generated code, and ground answers in guidelines.</p></div>
+  <div class="box"><span class="tag">04</span><h4>Offline, on-device apps</h4>
+    <p>Point-of-care apps on phones, tablets and desktops using <b>E4B + LiteRT-LM</b> — 4-bit, ~4–5 GB, no network required.</p></div>
+</div>
+
+<h4>Training data coverage</h4>
+<p>
+Chest X-ray, histopathology, dermatology, fundus, CT, MRI, ECG images, surgical video, medical audio,
+ultrasound, mammography, genomics data, FHIR-based EHR data, and agentic tool-use trajectories.
+</p>
+
+<h4>Deployment targets</h4>
+<p>
+On-premises hospital servers, private cloud / VPC, mobile devices, offline clinic workstations.
+Because the model is open, it runs <b>where patient data already is</b> rather than being sent out.
+Google Cloud customers can also find it in Model Garden on the Gemini platform for evaluation and
+fine-tuning inside their own VPC.
+</p>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s9"><span class="n">09</span>Limits &amp; intended use</h2>
+
+<div class="callout warn">
+  <b>The disclaimer is not boilerplate — it is the most important slide material.</b>
+  <ul style="margin:8px 0 0;">
+    <li>MedGemma <b>is not clinical-grade</b> and requires further adaptation.</li>
+    <li>Outputs are <b>not intended to directly inform clinical diagnosis, patient management decisions,
+        treatment recommendations, clinical calculations</b>, or any other direct clinical practice application —
+        including mental and behavioural health.</li>
+    <li>All outputs are <b>preliminary</b> and require independent verification, clinical correlation,
+        and further investigation.</li>
+    <li>Developers are <b>solely responsible</b> for hosting, sandboxing and validating all code execution
+        and database queries in their own secure environments.</li>
+    <li>Audio features require <b>independent compliance</b> with patient notice, recording consent and
+        applicable privacy laws.</li>
+  </ul>
+</div>
+
+<p>
+The intended user is a <b>developer in life sciences and healthcare</b>, using MedGemma as a starting
+point to be fine-tuned on proprietary data for a specific task — not an off-the-shelf diagnostic tool.
+</p>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s10"><span class="n">10</span>The sidebar: all 11 controls</h2>
+
+<p>
+The left panel of INNOVDOC is the control room. Four groups, eleven controls.
+Below is each one with its exact range, default and the reasoning behind it.
+</p>
+
+<div class="ctrl">
+  <h4>1. Hugging Face Token <span class="kind">password input</span></h4>
+  <p>Authorises the gated MedGemma 2 download.</p>
+  <ul>
+    <li><b>Auto-filled at startup</b> via <code>resolve_hf_token()</code>: <code>HF_TOKEN</code> env var → Kaggle secret → local <code>hf_token.txt</code>.</li>
+    <li><b>Why it's required:</b> MedGemma 2 is gated. Without it the download fails with <code>403 GatedRepoError</code>.</li>
+    <li><b>The account must have accepted the licence for that specific repo</b> — accepting one model does not unlock the other.</li>
+    <li>Rendered as a masked password field; never echoed to the page.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>2. Select Model <span class="kind">dropdown</span></h4>
+  <p>Chooses which checkpoint loads into VRAM. The single most consequential setting.</p>
+  <ul>
+    <li><b>Defaults to E4B</b> — the first key in <code>MODEL_OPTIONS</code>. On a large card you usually want the 26B-A4B.</li>
+    <li><b>Drives the precision strategy:</b> the app reads <code>MODEL_MIN_VRAM_GB</code> and picks dtype and <code>device_map</code>.</li>
+    <li><b>MedGemma 2 always runs half-precision</b> — float32 would need double the VRAM.</li>
+    <li>Six entries total: MedGemma 2 E4B, MedGemma 2 26B-A4B, MedGemma 1.5 4B, MedGemma 4B, MedGemma 1 27B text-only, MedGemma 1 27B.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>3. Thinking mode <span class="kind">toggle · default ON</span></h4>
+  <p>Lets the model reason before answering. MedGemma 2 only.</p>
+  <ul>
+    <li>Sends <code>&lt;|think|&gt; … &lt;|/think|&gt;</code> markers through the chat template.</li>
+    <li><b>The thought span is stripped</b> from the visible reply <em>and</em> from stored history, so it never leaks into the conversation.</li>
+    <li><b>Auto-disabled</b> for non–MedGemma 2 models — the toggle grays out.</li>
+    <li><b>Costs tokens:</b> reasoning consumes part of the max-new-tokens budget before any answer text is produced.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>4. Max new tokens <span class="kind">slider</span> <span class="range">128 – 16384 · step 128 · default 2048</span></h4>
+  <p>How long a reply may be. A ceiling, not a target — the model stops early if the answer is complete.</p>
+  <ul>
+    <li><b>Lower = faster</b> replies and less VRAM used by the KV cache.</li>
+    <li><b>Higher = room for long reports</b>, but generation takes proportionally longer.</li>
+    <li><b>Thinking counts against it</b> — a reasoning pass can consume 2–4K tokens before the answer begins.</li>
+    <li><b>Suggested:</b> 2048 quick Q&amp;A · 8192+ with thinking on · 16384 for a full detailed report.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>5. Temperature <span class="kind">not in the UI · slide-only</span></h4>
+  <p>Hardcoded in the generation call. Full detail in §11.</p>
+</div>
+
+<div class="ctrl">
+  <h4>6. Prompt Template <span class="kind">dropdown · “Analysis Mode”</span></h4>
+  <p>Swaps the instruction text sent with your question. <b>Exactly three options</b> exist in <code>PROMPT_TEMPLATES</code>:</p>
+  <ul>
+    <li><b>General Analysis</b> — value is <code>None</code>: no wrapping at all, your prompt is sent exactly as typed. The default.</li>
+    <li><b>Localization</b> — “medical imaging expert”; lists every abnormality with a bounding box as <code>[y0, x0, y1, x1]</code> normalised to 0–1000, plus high/medium/low confidence.</li>
+    <li><b>Detailed Report</b> — “board-certified radiologist”; forces <b>FINDINGS → IMPRESSION → RECOMMENDATION</b> with severity and differential diagnoses.</li>
+  </ul>
+  <div class="callout" style="margin-bottom:0;"><b>Note the coordinate order:</b> the templates ask for <b>y first</b> (<code>y0, x0, y1, x1</code>), not the conventional x,y. Relevant if you parse the output.</div>
+</div>
+
+<div class="ctrl">
+  <h4>7. Enable Detection Mode <span class="kind">toggle · default OFF</span></h4>
+  <p>Loads a <b>second, separate model</b> — Grounding DINO — alongside MedGemma.</p>
+  <ul>
+    <li>When off, the two controls beneath it are disabled.</li>
+    <li><b>Costs VRAM and load time</b>; leave it off unless you need boxes.</li>
+    <li>Results are shown as <b>“Identified Regions”</b> beneath the chat message, separately from the text answer.</li>
+    <li>See §12 for an honest assessment of its accuracy.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>8. Detection Targets <span class="kind">text input</span></h4>
+  <p>Comma-separated list of what to look for.</p>
+  <ul>
+    <li><b>Default:</b> <code>tumor, nodule, fracture, opacity, lesion, mass, effusion</code></li>
+    <li><b>Free text</b> — add or remove terms to match the modality.</li>
+    <li><b>Formatting handled by the app:</b> commas are converted to periods, because Grounding DINO expects <code>tumor. nodule. fracture.</code></li>
+    <li>Grounding DINO matches <b>plain phrases, not ICD/SNOMED codes</b>.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>9. Confidence Threshold <span class="kind">slider</span> <span class="range">0.10 – 0.90 · step 0.05 · default 0.30</span></h4>
+  <p>Minimum score a detection must reach to be displayed.</p>
+  <ul>
+    <li><b>Too low (≈0.10)</b> — flooded with false positives; almost everything becomes a “lesion”.</li>
+    <li><b>Too high (≈0.90)</b> — only unmistakable findings survive; subtle nodules and effusions vanish.</li>
+    <li><b>0.30 is the default</b> — but see §12: measured results suggest <b>0.40 is a better starting point</b>.</li>
+    <li><b>The trade-off:</b> lower threshold = higher recall, lower precision. Tune per modality, not globally.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>10. Upload Case File <span class="kind">file uploader</span></h4>
+  <p>Where the case enters. Types: <code>pdf png jpg jpeg txt dcm csv xlsx xls</code> · 200 MB per file.</p>
+  <ul>
+    <li><b>PDF</b> → text extracted and loaded as context (<code>pypdf</code>).</li>
+    <li><b>DICOM</b> → header metadata shown in the sidebar, pixel data rendered as an image (<code>pydicom</code>).</li>
+    <li><b>PNG / JPG</b> → passed directly to the vision encoder.</li>
+    <li><b>CSV / Excel</b> → parsed, and the Data Settings panel appears.</li>
+    <li><b>TXT</b> → read as plain context.</li>
+    <li><b>Status messages appear in the sidebar</b> — “PDF Context Loaded!”, “DICOM image ready”, or an explicit error.</li>
+  </ul>
+</div>
+
+<div class="ctrl">
+  <h4>11. Data Settings <span class="kind">conditional panel</span></h4>
+  <p>Appears <b>only</b> after a CSV or Excel upload. Never shown for images, PDFs or DICOM.</p>
+  <ul>
+    <li><b>Row × column caption</b> — instant sense of the dataset's shape.</li>
+    <li><b>Column selector (multi-select)</b> — keep only the fields relevant to the question.</li>
+    <li><b>Max rows slider</b> — caps how much table is injected, protecting the context window.</li>
+    <li><b>Why it matters:</b> a 500-column lab export would blow the context window. Select first, ask second.</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s11"><span class="n">11</span>Temperature (slide-only)</h2>
+
+<p>
+Temperature is <b>not a sidebar control</b>. It is fixed inside <code>app.py</code>'s generation call and
+switches automatically with the model and thinking state. It appears in the deck for reference only.
+</p>
+
+<table>
+  <tr><th>Branch</th><th>do_sample</th><th>temperature</th><th>top-p</th><th>top-k</th><th>Other</th></tr>
+  <tr class="hi"><td><b>MedGemma 2</b></td><td>true</td><td class="num">1.0</td><td class="num">0.95</td><td class="num">64</td><td>—</td></tr>
+  <tr><td>MedGemma 2 — greedy fallback</td><td>false</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td><b>All other models</b></td><td>true</td><td class="num">0.7</td><td class="num">0.9</td><td class="num">50</td><td><code>repetition_penalty 1.1</code></td></tr>
+  <tr><td>Other models — greedy fallback</td><td>false</td><td>—</td><td>—</td><td>—</td><td><code>repetition_penalty 1.1</code></td></tr>
+</table>
+
+<h4>What the knobs do</h4>
+<ul>
+  <li><b>Temperature</b> — divides the logits before sampling. Higher = flatter distribution = more random.
+      <b>1.0</b> is deliberately high so the thinking pass isn't starved of exploration;
+      <b>0.7</b> keeps non-thinking answers tighter and more repeatable.</li>
+  <li><b>top-p (nucleus) 0.95 / 0.9</b> — sample only from the smallest set of tokens whose cumulative probability reaches p. Trims the long tail.</li>
+  <li><b>top-k 64 / 50</b> — sample only from the k most likely tokens. A hard cap working alongside top-p.</li>
+  <li><b>repetition_penalty 1.1</b> — applied only to non–MedGemma 2 models, discouraging loops.</li>
+  <li><b>Greedy fallback</b> — if sampling throws a <code>probability tensor</code> numerical error, the app retries with <code>do_sample=False</code> instead of crashing.</li>
+</ul>
+
+<div class="callout">
+  <b>Why 1.0 doesn't mean “chaotic” here:</b> top-p 0.95 and top-k 64 still bound the sampling heavily.
+  Temperature is only the last of three filters.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s12"><span class="n">12</span>Grounding DINO: does it work?</h2>
+
+<p>
+Tested directly against your own sample images on 18 Dec 2026, using
+<code>IDEA-Research/grounding-dino-tiny</code> with the app's default targets and threshold.
+</p>
+
+<h4>Mechanically: yes</h4>
+<ul>
+  <li><code>AutoModelForZeroShotObjectDetection</code> imports cleanly.</li>
+  <li><code>post_process_grounded_object_detection()</code> accepts exactly the three keyword arguments the app passes
+      (<code>threshold</code>, <code>text_threshold</code>, <code>target_sizes</code>).</li>
+  <li>Model loads, runs, and returns boxes, scores and labels without error.</li>
+</ul>
+
+<h4>Accuracy: unreliable</h4>
+<table>
+  <tr><th>Image</th><th>At default 0.30</th><th>Problem</th></tr>
+  <tr><td><code>MENIGIOMA.jpg</code></td><td class="num">0.386 <code>'opacity'</code>, covers <b>93%</b></td><td><b>The tumour is not detected</b> at the default threshold. It appears only at 0.15, score 0.278.</td></tr>
+  <tr><td><code>MRI_Large_Frontal_Meningioma</code></td><td class="num">0.416 <code>'tumor'</code>, 8%</td><td>Best result — but also emits <code>'##usion'</code> and <code>'##ff'</code>.</td></tr>
+  <tr><td><code>Pulmonary edema.jpeg</code></td><td class="num">0.341 <code>'opacity'</code>, covers <b>99%</b></td><td>Degenerate full-image box.</td></tr>
+  <tr><td><code>Injured_Nail.jpeg</code></td><td class="num">0.365 <code>'mass'</code>, 39%</td><td>Plus <code>'##ion'</code>.</td></tr>
+  <tr><td><code>CBC_Machine.jpeg</code></td><td class="num"><b>0 detections</b></td><td>It's a photograph of a lab analyser, not a medical image.</td></tr>
+</table>
+
+<h4>Three distinct failure modes</h4>
+<ol>
+  <li><b>Subword garbage labels</b> — <code>##usion</code>, <code>##ff</code>, <code>##ion</code>, <code>##ule</code>,
+      <code>op mass</code>, <code>opacityion effusion</code>. These come from Grounding DINO's BERT tokenizer
+      emitting <code>##</code> subword prefixes, and <code>app.py</code> renders them <b>verbatim onto the image</b>
+      and into the markdown summary. A reader would see <code>##usion 31%</code> drawn on a scan.</li>
+  <li><b>Degenerate boxes</b> — several cover 79–100% of the image at the <em>default</em> threshold.
+      Classic out-of-domain behaviour.</li>
+  <li><b>Low scores throughout</b> — the <b>highest score anywhere in the sweep was 0.416</b>.
+      Grounding DINO is trained on COCO everyday objects, not radiology.</li>
+</ol>
+
+<h4>Three latent code issues found during testing</h4>
+<ol>
+  <li><b>Deprecated <code>torch_dtype=</code></b> at the detection loader — should be <code>dtype=</code>
+      (the main model path already uses the new spelling; this one was missed).</li>
+  <li><b><code>@st.cache_resource</code> caches failure</b> — the loader returns <code>None, None</code> on error,
+      and that gets cached. <b>One transient network error = DINO permanently dead until the app restarts.</b></li>
+  <li><b><code>labels</code> is deprecated</b> — transformers warns it will start returning <em>integer ids</em>;
+      <code>text_labels</code> is the forward-compatible key. Both currently return identical strings, so it is
+      not broken <em>yet</em>, but when it flips the boxes will be labelled <code>5 39%</code>.</li>
+</ol>
+
+<div class="callout warn">
+  <b>Bottom line to say out loud:</b> the detector executes without error, but its medical localisation is
+  unreliable — it missed the actual tumour in the meningioma image at the default threshold and labelled
+  boxes with tokenizer debris. <b>This is a limitation of zero-shot general-purpose DINO applied out of
+  domain, not a wiring bug in INNOVDOC.</b>
+</div>
+
+<p style="font-size:14px; color:var(--muted);">
+Also worth knowing: it runs on <b>CPU</b> even when a GPU is present (intentional — it's the ~170 MB “tiny” variant),
+so enabling Detection Mode does not compete with MedGemma for VRAM.
+</p>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s13"><span class="n">13</span>Glossary</h2>
+
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td><b>MoE</b></td><td>Mixture-of-Experts. Only a subset of sub-networks (“experts”) handles each token, so total parameters ≫ active parameters.</td></tr>
+  <tr><td><b>A4B / E4B</b></td><td><b>A</b>ctive 4B — the 26B MoE's per-token compute. <b>E</b>ffective 4B — the dense model's real size.</td></tr>
+  <tr><td><b>bf16</b></td><td>Bfloat16. 16-bit floating point with the range of float32 and half the memory — the standard for large-model inference.</td></tr>
+  <tr><td><b>VRAM</b></td><td>GPU memory. Weights + activations + KV cache all live here; exceeding it causes an out-of-memory error.</td></tr>
+  <tr><td><b>Token</b></td><td>A chunk of text the model reads or writes. Roughly ¾ of an English word on average. Both model size and cost are counted in tokens.</td></tr>
+  <tr><td><b>Context window</b></td><td>Maximum tokens the model can attend to at once — 128K here, covering an entire long EHR.</td></tr>
+  <tr><td><b>Max new tokens</b></td><td>Ceiling on generated output only; it does not increase the input capacity.</td></tr>
+  <tr><td><b>Temperature</b></td><td>Divides logits before sampling. Higher = more random. 0 = greedy/deterministic.</td></tr>
+  <tr><td><b>top-p (nucleus)</b></td><td>Sample only from the smallest token set whose probabilities sum to p.</td></tr>
+  <tr><td><b>top-k</b></td><td>Sample only from the k most likely tokens. A hard cap applied alongside top-p.</td></tr>
+  <tr><td><b>Greedy decoding</b></td><td>Always pick the single most likely token. Deterministic, no variation, can loop.</td></tr>
+  <tr><td><b>Thinking / CoT</b></td><td>Chain-of-thought: the model writes a reasoning pass before the answer. Here it is wrapped in <code>&lt;|think|&gt;</code> and stripped afterwards.</td></tr>
+  <tr><td><b>Grounding</b></td><td>Anchoring an answer in supplied source material and citing the passage, so claims can be checked.</td></tr>
+  <tr><td><b>Tool calling</b></td><td>The model emitting a structured request to an external function (SQL, FHIR API, Python) instead of answering from memory.</td></tr>
+  <tr><td><b>FHIR</b></td><td>Fast Healthcare Interoperability Resources — HL7's REST standard for exchanging EHR data.</td></tr>
+  <tr><td><b>EHR / PACS</b></td><td>Electronic Health Record · Picture Archiving and Communication System (where radiology images live).</td></tr>
+  <tr><td><b>Zero-shot detection</b></td><td>Finding objects named in a text prompt without any task-specific training. What Grounding DINO does.</td></tr>
+  <tr><td><b>Bounding box</b></td><td><code>[y0, x0, y1, x1]</code> here, normalised 0–1000 — <b>y first</b>, which is unusual.</td></tr>
+  <tr><td><b>Quantisation</b></td><td>Storing weights at lower precision (e.g. 4-bit) to shrink memory, at some accuracy cost.</td></tr>
+  <tr><td><b>LiteRT-LM</b></td><td>Google's cross-platform runtime for on-device models; runs the 4-bit <code>.litertlm</code> build.</td></tr>
+  <tr><td><b>KV cache</b></td><td>Stored attention keys/values that avoid recomputing the prompt on every new token. Grows with output length.</td></tr>
+  <tr><td><b>Gated repo</b></td><td>A Hugging Face model you must accept a licence for before downloading. Source of the 403 error.</td></tr>
+</table>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<h2 id="s14"><span class="n">14</span>Sources &amp; likely questions</h2>
+
+<h4>Primary sources</h4>
+<ul>
+  <li>MedGemma 2 model card — developers.google.com/health-ai-developer-foundations/medgemma/model-card <span style="color:var(--faint)">(updated 17 Dec 2026)</span></li>
+  <li>Get started with MedGemma 2 — developers.google.com/health-ai-developer-foundations/medgemma/get-started</li>
+  <li>“Introducing MedGemma 2” — research.google/blog, <span style="color:var(--faint)">3 Dec 2026</span></li>
+  <li>Health AI Developer Foundations overview — developers.google.com/health-ai-developer-foundations/medgemma</li>
+  <li>Hugging Face repositories <code>google/medgemma-2-E4B-it</code> and <code>google/medgemma-2-26B-A4B-it</code> <span style="color:var(--faint)">(created 1 Dec 2026)</span></li>
+  <li>Sellergren, A., et al. “An open vision-language model for diverse medical applications.” <i>Nature Medicine</i> (2026)</li>
+  <li>LiteRT-LM model page — developers.google.com/edge/litert-lm/models/medgemma-2</li>
+</ul>
+
+<h4>Likely questions</h4>
+
+<p><b>“Why only two sizes — shouldn't there be a bigger one?”</b><br />
+Two sizes is a deliberate design split: <b>26B MoE for servers, E4B for edge</b>. The MoE structure means
+the 26B already delivers much more capability than a dense 4B at a fraction of a dense 26B's compute —
+so a third size would overlap. The 27B you may have seen is the older MedGemma 1.</p>
+
+<p><b>“Is it safe to use clinically?”</b><br />
+No. Google states it is <b>not clinical-grade</b>, outputs are <b>not intended to directly inform diagnosis
+or treatment</b>, and everything requires independent verification and clinical correlation. It is a
+starting point for developers to adapt and validate.</p>
+
+<p><b>“Why does thinking mode need so many tokens?”</b><br />
+The reasoning pass is generated <em>before</em> the answer and counts against the same budget.
+Under 8192 you risk truncation mid-reasoning, which typically produces a truncated or incoherent reply.</p>
+
+<p><b>“Why is E4B the default if we have a big GPU?”</b><br />
+Because it is the first entry in the model registry — a safe default that loads on almost any card.
+On an 80 GB GPU you should switch to 26B-A4B for better reasoning.</p>
+
+<p><b>“Do the boxes come from MedGemma?”</b><br />
+No. MedGemma 2 outputs text only. Boxes come either from <b>Grounding DINO</b> (Detection Mode) or from
+the model <em>describing coordinates in text</em> under the Localization / Detailed Report templates,
+which the app then parses and draws.</p>
+
+<p><b>“How much does it cost to run?”</b><br />
+Roughly: 26B ≈ 58 GB VRAM → an 80 GB card. E4B ≈ 18 GB → any 24 GB card. At 16-bit on Jarvis Labs,
+an RTX PRO 6000 (96 GB) was measured at <b>₹207.36/hr</b>, billed per second, with storage-only
+charges (~₹1.30/hr for 100 GB) while paused.</p>
+
+<p><b>“What's the difference between the detection threshold and confidence?”</b><br />
+They are the same number. <b>Confidence Threshold</b> is the minimum score a detection must reach to be
+shown — it applies to both box filtering and text matching in Grounding DINO.</p>
+
+<footer>
+  Prepared as a reading companion to <b>INNOVDOC_walkthrough.html</b> · 18 December 2026.<br />
+  Figures for MedGemma 2 taken from Google's model card, get-started guide and research blog;
+  benchmark values from the model card's evaluation tables. Sidebar values read directly from <code>app.py</code>.<br />
+  <b>MedGemma is a starting point, not a clinical-grade product.</b> Not for direct clinical use without validation.
+</footer>
+
+</div>
+</body>
+</html>

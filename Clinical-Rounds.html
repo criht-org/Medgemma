@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Clinical Rounds · MedGemma 2 · C-RIHT</title>
+<style>
+:root{--teal:#075e57;--ink:#112f36;--muted:#465f65;--line:#d6e0de;--pale:#eef5f3;--paper:#fff;--reading:clamp(16px,1.22vw,23px);--small:clamp(13px,1.02vw,18px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f7;color:var(--ink);font:var(--reading)/1.38 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1820px;margin:auto;padding:0 clamp(15px,3.4vw,64px)}
+button,select{color:inherit;font:inherit;border-radius:7px;background:white;border:1px solid #bdcdca;padding:.57em .95em;cursor:pointer;line-height:1.2}
+button:hover,select:hover{background:var(--pale);border-color:var(--teal)}button:disabled{opacity:.34;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e79751;outline-offset:2px}
+[hidden]{display:none!important}
+header,nav,.side,.bottom,.tools,.brand,footer,.line,.reviewhead{display:flex;align-items:center;gap:10px}
+header{min-height:clamp(62px,5vw,85px);justify-content:space-between;border-bottom:1px solid #cbdad6}
+.brand{gap:1em;white-space:nowrap}.brand b{letter-spacing:.045em;font-size:1.02em;color:var(--teal)}
+.brand span{padding-left:1em;border-left:1px solid #aebdbb;font-size:.93em;font-weight:530}
+.brand small{font-size:.86em;color:var(--muted)}
+nav{gap:5px}nav button{font-size:var(--small);font-weight:650;min-width:2.55em;padding:.61em .45em;background:transparent;border-color:transparent;font-variant-numeric:tabular-nums}
+nav button[aria-current=true],.solid{background:var(--teal);color:white;border-color:var(--teal)}
+.solid:hover{background:#064e48}
+header .side{gap:1.2vw}
+#fullscreen{display:flex;padding:.5em}
+#fullscreen svg{width:17px;height:17px}
+article{display:flex;flex-direction:column;min-height:calc(100svh - clamp(62px,5vw,85px))}
+.line{gap:1em;padding:clamp(13px,1.2vw,24px) 0;justify-content:space-between}
+.tiny,.label,.number{font-size:.71em;letter-spacing:.095em;font-weight:700;text-transform:uppercase;color:var(--teal)}
+.number{letter-spacing:.07em}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,2.45vw,50px);line-height:1.09;font-weight:normal;letter-spacing:-.025em;margin:.11em 0 0}
+.tools{font-size:var(--small);font-weight:600;gap:.6em}
+.content{display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(24px,3vw,59px);align-items:start}
+.vignette{display:grid;gap:.65em;align-content:start}
+.hist{margin:0}.hist b{margin-right:.48em;font-size:.91em;font-weight:675;color:var(--teal)}
+.qarea{border-top:2px solid var(--teal);padding-top:.72em;margin-top:.24em}
+h2{font-size:1.25em;line-height:1.26;margin:0 0 .44em;letter-spacing:-.02em;font-weight:650}
+.stem{font-size:1em;margin:.28em 0 .32em}
+.option,.multi{display:grid;grid-template-columns:1.72em 1fr;line-height:1.34;margin:.31em 0;break-inside:avoid}
+.option strong,.multi strong{color:var(--teal);font-size:.95em}
+.multi{font-weight:620;font-size:1.045em;margin:0 0 .68em}
+.lab{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.08vw,20px);line-height:1.28}
+th,td{text-align:left;border-bottom:1px solid #e3eae9;padding:.33em .88em}
+td:first-child{color:#3d555c;overflow-wrap:anywhere}
+td:nth-child(2){font-weight:650;white-space:nowrap}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+td:nth-child(3){color:var(--muted);font-size:.94em}
+th{background:#e2eeeb;color:#164f4c;padding:.54em .88em;font-size:.92em}
+.lab p{font-size:.81em;line-height:1.38;padding:.79em 1em;color:var(--muted);margin:0}
+.lab table:last-child tr:last-child td{border-bottom:0}
+article[data-n="0"] .content{grid-template-columns:1.24fr 1fr;padding:clamp(24px,6vh,100px) 0 4vh;font-size:1.15em}
+article[data-n="0"] .vignette{gap:1.02em}
+article[data-n="0"] table{font-size:.96em}
+article[data-n="0"] td{padding:1em}
+article[data-n="0"] .qarea{margin-top:1em}
+article[data-n="0"] .lab p{padding:1.2em}
+.review{max-width:1100px;width:100%;margin:.5em auto 1em}
+.reviewhead{justify-content:space-between;flex-wrap:wrap;font-size:.91em;color:var(--muted)}
+.reviewhead b{color:var(--teal)}
+.answer{display:grid;grid-template-columns:1fr auto;gap:1.4em;align-items:start;background:white;border:1px solid var(--line);border-radius:10px;padding:1.05em 1.35em;margin:.7em 0}
+.answer h2{font-size:1.08em;margin:.36em 0;color:var(--teal)}
+.answer p{margin:.33em 0}
+.answer select,.reviewhead select{font-size:var(--small)}
+.bottom{margin-top:auto;justify-content:space-between;gap:1.1em;padding:1em 0 .85em}
+footer{display:block;font-size:var(--small);color:#3b565d}
+footer a{color:var(--teal);text-underline-offset:3px;font-weight:650;text-decoration-thickness:1px}
+footer small{display:block;margin-top:.19em;font-size:.92em;overflow-wrap:anywhere}
+.paging{display:flex;gap:.55em;align-items:center;font-size:var(--small);flex-shrink:0}
+.paging button{min-width:3.45em;font-size:1.04em}
+dialog{border:1px solid #ccd9d7;border-radius:10px;width:min(800px,94vw);background:white;color:var(--ink);padding:1.4em}
+dialog::backdrop{background:#0e2e36a8}
+textarea{width:100%;height:54vh;padding:.8em;font:inherit;color:var(--ink);resize:vertical}
+#status{font-size:14px;color:var(--teal)}
+.noscript{margin-top:1em}
+@media(min-width:901px) and (max-height:800px){
+:root{--reading:clamp(15px,1.2vw,17px);--small:14px}
+.line{padding:11px 0}h1{font-size:30px}table{font-size:14px}td{padding:.28em .75em}
+header{min-height:56px}article{min-height:calc(100svh - 56px)}.vignette{gap:.54em}.bottom{padding:.65em 0 .7em}
+}
+@media(max-width:900px){
+main{padding:0 4vw}header{flex-wrap:wrap;gap:8px;padding:.77em 0}header .side{justify-content:space-between;flex:1}
+.brand small{display:none}.line{align-items:flex-start;flex-wrap:wrap;gap:14px;padding:18px 0}.content,article[data-n="0"] .content{display:flex;flex-direction:column;gap:18px;font-size:1em;padding:0}
+article{min-height:unset}.vignette{display:contents}.lab{order:1;width:100%}.qarea{order:2;width:100%}
+.hist+.hist{margin-top:-8px}table{font-size:15px}.bottom{align-items:flex-start;flex-direction:column-reverse;padding:1em 0 1.5em}.paging{width:100%;justify-content:space-between}.paging button{flex:1}
+nav button{font-size:14px;min-width:2.34em}.answer{display:block}.answer select{margin-top:.5em}
+}
+@media(max-width:540px){header .side{width:100%}.brand small{display:inline}.brand{gap:.7em}.brand span{padding-left:.7em}.tools{width:100%;font-size:14px}.tools button{flex:1}
+nav{gap:1px}nav button{min-width:2.15em}td,th{padding:.48em .45em}table{font-size:14px}
+#status:empty{display:none}h2{font-size:1.18em}.answer{padding:1em}article[data-n="0"] td{padding:.6em}
+}
+@media print{
+@page{size:A4 landscape;margin:11mm}main{padding:0}body{background:white;font-size:11pt}
+header,.tools,.paging,.review,dialog{display:none!important}
+article,article[hidden]{display:block!important;break-after:page;min-height:0!important}article:last-child{break-after:auto}
+.content,.content[hidden],article[data-n="0"] .content{display:grid!important;grid-template-columns:1.1fr 1fr;gap:8mm}
+.vignette{display:grid;gap:6pt}.hist+.hist{margin-top:0}.line{padding:0 0 4mm}h1{font-size:22pt}
+table{font-size:9.5pt}th,td{padding:.25em .68em}footer{font-size:9pt}.bottom{padding-top:6mm}
+}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><b>C-RIHT</b><span>Clinical Rounds</span><small>MedGemma 2</small></div>
+<div class="side"><nav aria-label="Case number"><button aria-label="Case 1">01</button><button aria-label="Case 2">02</button><button aria-label="Case 3">03</button><button aria-label="Case 4">04</button><button aria-label="Case 5">05</button><button aria-label="Case 6">06</button><button aria-label="Case 7">07</button></nav>
+<button id="fullscreen" aria-label="Toggle full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div></header>
+<noscript>Scroll through the cases. Open this file in a browser with JavaScript enabled to use the controls.</noscript>
+<div id="deck"><article data-n="0" data-multiple="0" aria-labelledby="title0">
+<div class="line"><div><div class="number">Case 01 &nbsp; / &nbsp; Rational Testing</div><h1 id="title0">Lethargy</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review0" aria-expanded="false">Reveal answer</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Woman, 22 years. Her GP requested blood tests for lethargy. Low serum potassium was the only abnormality.</p><p class="hist"><b>Medication history</b> No regular medication. She denied liquorice and laxative use.</p><p class="hist"><b>Recent history</b> No recent vomiting or diarrhoea.</p><p class="hist"><b>Examination</b> No abnormal findings.</p><div class="qarea"><h2 class="question">What is the next investigation?</h2></div></div><div class="lab"><table><thead><tr><th scope="col">General practice</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Serum potassium</td><td>2.6 mmol/L</td></tr><tr><td>Blood pressure</td><td>110/70 mm Hg</td></tr></tbody></table><p>Potassium equivalence in the paper • 1 mmol/L = 1 mEq/L</p></div></div>
+<section class="review" id="review0" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Article answer</div><h2>Initial investigations</h2><p>The authors assess immediate risk, then include an ECG, renal function, serum electrolytes including magnesium and bicarbonate, glucose and urinary electrolytes. A spot urine potassium-to-creatinine ratio helps distinguish renal from nonrenal loss.</p><p>At renal review, bicarbonate was 34 mmol/L (22–30), chloride 84 mmol/L (95–108) and the urinary potassium-to-creatinine ratio &lt;2.5 mmol/mmol. On further questioning she disclosed recurrent self-induced vomiting for weight loss.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://www.bmj.com/content/347/bmj.f5137" target="_blank" rel="noopener noreferrer">Oram et al. · The BMJ · 2013 ↗</a><small>DOI &nbsp;10.1136/bmj.f5137</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" disabled>← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="1" data-multiple="0" aria-labelledby="title1">
+<div class="line"><div><div class="number">Case 02 &nbsp; / &nbsp; Diagnostic Test Interpretation · Table 1</div><h1 id="title1">Abdominal pain</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review1" aria-expanded="false">Reveal answer</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Woman in her 30s. Abdominal pain had worsened gradually. Testing identified hyponatremia.</p><p class="hist"><b>History</b> Optic chiasm glioma treated with chemotherapy and radiation 20 years earlier. Subsequent chronic headaches, anterior hypopituitarism and hydrocephalus requiring a ventriculoperitoneal shunt.</p><p class="hist"><b>Medications</b> Analgesics, cyclobenzaprine, sumatriptan, ondansetron, divalproex sodium, gabapentin, furosemide, somatotropin, potassium chloride, vitamin D and estrogen. Recent addition of haloperidol.</p><p class="hist"><b>Examination</b> BP 125/87 mm Hg. Moist mucosae. Jugular venous pressure difficult to see. Normal heart, lung and abdominal examinations. No peripheral edema. Clear sensorium.</p><div class="qarea"><h2 class="question">How Do You Interpret These Test Results?</h2><p class="stem">The patient has</p><div class="option"><strong>A.</strong> <span>hypovolemic hypotonic hyponatremia.</span></div><div class="option"><strong>B.</strong> <span>euvolemic hypotonic hyponatremia.</span></div><div class="option"><strong>C.</strong> <span>hypervolemic hypertonic hyponatremia.</span></div><div class="option"><strong>D.</strong> <span>hypervolemic hypotonic hyponatremia.</span></div></div></div><div class="lab"><table><thead><tr><th scope="col">Plasma</th><th scope="col">Result</th><th scope="col">Reference</th></tr></thead><tbody><tr><td>Sodium, mEq/L</td><td>122</td><td>136-145</td></tr><tr><td>Potassium, mEq/L</td><td>4.3</td><td>3.4-5.0</td></tr><tr><td>Total CO₂, mEq/L</td><td>26</td><td>21-32</td></tr><tr><td>Blood urea nitrogen, mg/dL</td><td>7</td><td>6-20</td></tr><tr><td>Creatinine, mg/dL</td><td>0.7</td><td>0.60-1.10</td></tr><tr><td>Glucose, mg/dL</td><td>66</td><td>60-99</td></tr><tr><td>Osmolality, mOsm/kg</td><td>251</td><td>285-295</td></tr><tr><td>Hemoglobin, g/dL</td><td>11.0</td><td>12-16</td></tr><tr><td>Hematocrit, %</td><td>31.8</td><td>36.0-46.0</td></tr></tbody></table><table><thead><tr><th scope="col">Urine</th><th scope="col">Result</th><th scope="col">Reference</th></tr></thead><tbody><tr><td>Osmolality, mOsm/kg</td><td>410</td><td>Varies</td></tr><tr><td>Sodium, mEq/L</td><td>138</td><td>Varies</td></tr><tr><td>Potassium, mEq/L</td><td>21</td><td>Varies</td></tr></tbody></table></div></div>
+<section class="review" id="review1" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Article answer</div><h2>B</h2><p>The authors classify the patient as euvolemic. Plasma osmolality of 251 mOsm/kg confirms hypotonicity. The urine was not maximally dilute at 410 mOsm/kg.</p><p>The paper discusses SIADH as a likely explanation. The published question asks for the classification of the test results.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4620993/" target="_blank" rel="noopener noreferrer">Cohen &amp; Ellison · JAMA · 2015 ↗</a><small>DOI &nbsp;10.1001/jama.2014.13967</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="2" data-multiple="0" aria-labelledby="title2">
+<div class="line"><div><div class="number">Case 03 &nbsp; / &nbsp; Core Curriculum · Case 6 · Question 10</div><h1 id="title2">Confusion and ataxia</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review2" aria-expanded="false">Reveal answer</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Man, 45 years. Five days of worsening confusion, ataxia and slurred speech. Family members recalled several milder episodes of confusion.</p><p class="hist"><b>Surgical history</b> Abdominal stab wound 3 years earlier. Multiple operations involved extensive resection of small bowel. Chronic intermittent diarrhea and weight loss followed. He appeared malnourished.</p><p class="hist"><b>Exposures</b> Daily multivitamin only. He denied ingestion of illicit drugs or alcohols.</p><p class="hist"><b>Examination</b> Vital signs normal. Lethargy, confusion, slurred speech, nystagmus and a staggering gait.</p><div class="qarea"><h2 class="question">The most likely acid-base diagnosis is:</h2><div class="option"><strong>a)</strong> <span>Hyperchloremic metabolic acidosis due to chronic diarrhea</span></div><div class="option"><strong>b)</strong> <span>Ingestion of a toxic alcohol</span></div><div class="option"><strong>c)</strong> <span>d-Lactic acidosis</span></div><div class="option"><strong>d)</strong> <span>5-Oxoproline (pyroglutamic) acidosis</span></div></div></div><div class="lab"><table><thead><tr><th scope="col">Laboratory findings</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Na⁺</td><td>140 mEq/L</td></tr><tr><td>K⁺</td><td>3.8 mEq/L</td></tr><tr><td>Cl⁻</td><td>105 mEq/L</td></tr><tr><td>HCO₃⁻</td><td>10 mEq/L</td></tr><tr><td>SUN</td><td>12 mg/dL</td></tr><tr><td>Creatinine</td><td>0.9 mg/dL</td></tr><tr><td>Glucose</td><td>96 mg/100 mL</td></tr><tr><td>Albumin</td><td>3.9 g/dL</td></tr><tr><td>Serum lactate</td><td>1.1 mEq/L</td></tr></tbody></table><table><thead><tr><th scope="col">Arterial blood gas</th><th scope="col">Result</th></tr></thead><tbody><tr><td>pH</td><td>7.20</td></tr><tr><td>PCO₂</td><td>21 mm Hg</td></tr><tr><td>PO₂</td><td>98 mm Hg</td></tr></tbody></table><table><thead><tr><th scope="col">Urinalysis</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Overall</td><td>Unremarkable</td></tr><tr><td>Ketones</td><td>Negative</td></tr></tbody></table></div></div>
+<section class="review" id="review2" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Article answer</div><h2>c) d-Lactic acidosis</h2><p>The authors calculate an anion gap of 25 mEq/L. They favour D-lactate accumulation in view of the neurological episodes and extensive intestinal resection.</p><p>Routine lactate testing generally misses this isomer. The authors discuss a separate D-lactate assay.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://www.sciencedirect.com/science/article/pii/S0272638621006235" target="_blank" rel="noopener noreferrer">Fenves &amp; Emmett · American Journal of Kidney Diseases · 2021 ↗</a><small>DOI &nbsp;10.1053/j.ajkd.2021.02.341</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="3" data-multiple="1" aria-labelledby="title3">
+<div class="line"><div><div class="number">Case 04 &nbsp; / &nbsp; Questions to Consider · 1–3 · Table 1</div><h1 id="title3">Myalgia and gait disturbance</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review3" aria-expanded="false">Reveal answers</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Woman, 56 years. ICU admission at Nantes University Hospital for diffuse muscle pain and abnormal walking. Initial concern for spinal cord compression.</p><p class="hist"><b>Examination</b> No sphincter or swallowing disorder. No signs of phasic disturbances. BP 160/90 mmHg. ECG showed U waves and QT prolongation.</p><p class="hist"><b>Findings</b> Severe hypokalemia and a marked increase in plasma creatine kinase. The authors attributed the muscle symptoms to rhabdomyolysis and excluded cord compression. Blood alcohol negative.</p><p class="hist"><b>History</b> She reported no specific treatment. She had been drinking 1 liter of alcohol-free pastis daily following alcohol withdrawal over the preceding 6 months.</p><div class="qarea"><div class="multi"><strong>1.</strong> <span class="question">What are the common etiologies of rhabdomyolysis?</span></div><div class="multi"><strong>2.</strong> <span class="question">What caused rhabdomyolysis in this patient?</span></div><div class="multi"><strong>3.</strong> <span class="question">How do you explain the hypokalemia in this case?</span></div></div></div><div class="lab"><table><thead><tr><th scope="col">Plasma</th><th scope="col">Result</th><th scope="col">Reference</th></tr></thead><tbody><tr><td>Sodium (mmol/L)</td><td>149</td><td>136–145</td></tr><tr><td>Potassium (mmol/L)</td><td>1.8</td><td>3.4–4.5</td></tr><tr><td>Chloride (mmol/L)</td><td>100</td><td>97–108</td></tr><tr><td>Magnesium (mmol/L)</td><td>1.14</td><td>0.66–1.07</td></tr><tr><td>Creatinine (µmol/L)</td><td>45</td><td>44–80</td></tr><tr><td>Glomerular filtration rate (mL/min/1.73 m²)</td><td>106</td><td>90–140</td></tr><tr><td>Creatine kinase (UI/L)</td><td>4450</td><td>0–170</td></tr><tr><td>Aspartate aminotransferase (UI/L)</td><td>123</td><td>0–36</td></tr><tr><td>Alanine aminotransferase (UI/L)</td><td>64</td><td>0–36</td></tr><tr><td>Aldosterone (ng/L)</td><td>21</td><td>17–392</td></tr><tr><td>Renin (pg/mL)</td><td>&lt;1</td><td>1.6–25.6</td></tr><tr><td>8 Am cortisol (ng/mL)</td><td>172</td><td>60.2–184</td></tr></tbody></table><table><thead><tr><th scope="col">Urine</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Urinary potassium</td><td>43 mmol/L</td></tr><tr><td>Urinary creatinine</td><td>1,4 mmol/L</td></tr><tr><td>Ratio of urinary potassium to urinary creatinine</td><td>31</td></tr></tbody></table><p>Table 1 • A urinary potassium-to-creatinine ratio &gt;2 supports renal potassium loss.</p></div></div>
+<section class="review" id="review3" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Question 1</div><h2>Common causes</h2><p>The authors identify trauma, substance abuse and infection as frequent causes. They also discuss medication, electrolyte and genetic causes.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div><div class="answer"><div><div class="tiny">Question 2</div><h2>Severe hypokalemia</h2><p>The authors suspected that the low potassium caused the muscle damage. Recovery after potassium replacement supported that explanation.</p></div><select aria-label="Presenter score for question 2"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div><div class="answer"><div><div class="tiny">Question 3</div><h2>Glycyrrhizin exposure</h2><p>The paper attributes the potassium loss to glycyrrhizin from alcohol-free pastis. Its active metabolite inhibits 11β-HSD2. Cortisol can then activate mineralocorticoid receptors, promoting renal potassium loss and hypertension.</p></div><select aria-label="Presenter score for question 3"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://academic.oup.com/jalm/article/10/3/750/8088174" target="_blank" rel="noopener noreferrer">The Journal of Applied Laboratory Medicine · 2025 ↗</a><small>DOI &nbsp;10.1093/jalm/jfae168</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="4" data-multiple="0" aria-labelledby="title4">
+<div class="line"><div><div class="number">Case 05 &nbsp; / &nbsp; Case Files · First discussion question</div><h1 id="title4">Cyanosis in infancy</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review4" aria-expanded="false">Reveal answer</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Girl, 14 months. Her mother noticed facial and lip cyanosis. No significant past illness. The preceding day was otherwise normal apart from mild rhinorrhea and one episode of nonbloody, nonbilious vomiting that night. She vomited again the morning of admission. No other complaints or positive review findings.</p><p class="hist"><b>Emergency department</b> Chest radiograph negative. Transfer to a tertiary pediatric centre for suspected congenital heart disease.</p><p class="hist"><b>On transfer</b> Cyanotic, tachycardic and tachypneic with mild respiratory distress. Otherwise unremarkable examination. Venous blood appeared brown. Apart from the reported results, baseline CBC and comprehensive metabolic profile were normal.</p><p class="hist"><b>Course</b> Methylene blue, 2 mg/kg by IV bolus. Prompt improvement. About 1 hour later she was playful and symptom-free without cyanosis. Transfer to the pediatric ICU for observation.</p><div class="qarea"><h2 class="question">What Is the Pathophysiologic Basis for Methemoglobin Formation?</h2></div></div><div class="lab"><table><thead><tr><th scope="col">Oxygenation and vital signs</th><th scope="col">Result</th></tr></thead><tbody><tr><td>SpO₂ on room air in ED</td><td>87%</td></tr><tr><td>SpO₂ on 15 L oxygen via non-rebreather mask</td><td>88%</td></tr><tr><td>Heart rate at referral centre</td><td>212 beats/min</td></tr><tr><td>Respiratory rate at referral centre</td><td>48 breaths/min</td></tr></tbody></table><table><thead><tr><th scope="col">Venous blood gas on arrival</th><th scope="col">Result</th></tr></thead><tbody><tr><td>pH</td><td>7.42</td></tr><tr><td>PCO₂</td><td>30 mmHg</td></tr><tr><td>PO₂</td><td>43 mmHg</td></tr><tr><td>HCO₃</td><td>18.8 mmol/L</td></tr><tr><td>Methemoglobin</td><td>“high”</td></tr></tbody></table><table><thead><tr><th scope="col">Blood tests</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Initial hemoglobin</td><td>13.0 g/dL</td></tr><tr><td>Repeat venous methemoglobin fraction at about 1 h</td><td>13.3%</td></tr></tbody></table></div></div>
+<section class="review" id="review4" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Article answer</div><h2>Oxidation of heme iron</h2><p>Iron in deoxyhemoglobin changes from Fe²⁺ to Fe³⁺. The oxidized heme binds water and loses its ability to bind oxygen. Reduction back to Fe²⁺ restores oxygen binding.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3724446/" target="_blank" rel="noopener noreferrer">Canning &amp; Levine · Journal of Medical Toxicology · 2011 ↗</a><small>DOI &nbsp;10.1007/s13181-011-0151-9</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="5" data-multiple="0" aria-labelledby="title5">
+<div class="line"><div><div class="number">Case 06 &nbsp; / &nbsp; Nephrology quiz · Question 1</div><h1 id="title5">Recurrent muscle cramps</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review5" aria-expanded="false">Reveal answer</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Woman, 69 years. Three days of muscle cramps, weakness and fatigue. Difficulty climbing stairs. No fever, chills, nausea, vomiting or reported change in bowel movements.</p><p class="hist"><b>Previous admissions</b> Three similar admissions elsewhere in 6 months. Each time she had hyponatremia, hypokalemia and metabolic alkalosis. Salt tablets, potassium replacement and IV fluids relieved symptoms each time.</p><p class="hist"><b>Medication history</b> Sodium chloride 1 g three times daily and potassium chloride 20 mEq three times daily. She denied over-the-counter medication including NSAIDs, herbal supplements, laxatives and diuretics.</p><p class="hist"><b>Examination</b> Heart rate 100/min. BP 99/57 mm Hg. No edema.</p><div class="qarea"><h2 class="question">Which best explains this patient’s electrolyte abnormalities?</h2><div class="option"><strong>A.</strong> <span>Gitelman syndrome</span></div><div class="option"><strong>B.</strong> <span>Intermittent diarrhea</span></div><div class="option"><strong>C.</strong> <span>Surreptitious use of a loop diuretic</span></div><div class="option"><strong>D.</strong> <span>Cushing syndrome</span></div><div class="option"><strong>E.</strong> <span>Primary hyperaldosteronism</span></div></div></div><div class="lab"><table><thead><tr><th scope="col">Blood</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Sodium</td><td>123 mEq/L</td></tr><tr><td>Potassium</td><td>3.2 mEq/L</td></tr><tr><td>Chloride</td><td>73 mEq/L</td></tr><tr><td>Bicarbonate</td><td>38 mEq/L</td></tr><tr><td>Urea nitrogen</td><td>72 mg/dl</td></tr><tr><td>Creatinine</td><td>1.8 mg/dl</td></tr><tr><td>Venous pH</td><td>7.5</td></tr><tr><td>PCO₂</td><td>52 mm Hg</td></tr><tr><td>9 am cortisol</td><td>37.4 µg/dl</td></tr></tbody></table><table><thead><tr><th scope="col">Urine</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Sodium</td><td>&lt;20 mEq/L</td></tr><tr><td>Chloride</td><td>&lt;20 mEq/L</td></tr><tr><td>Potassium</td><td>45 mEq/L</td></tr><tr><td>Creatinine</td><td>73 mg/dl</td></tr><tr><td>Osmolality</td><td>512 mOsm/kg</td></tr></tbody></table></div></div>
+<section class="review" id="review5" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Article answer</div><h2>B. Intermittent diarrhea</h2><p>The authors point to volume depletion and the low urine chloride. During admission the nurse observed large amounts of mucus in the commode.</p><p>The patient subsequently described frequent mucoid stools over several months. She had not considered this diarrhea.</p></div><select aria-label="Presenter score for question 1"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8259474/" target="_blank" rel="noopener noreferrer">Hoenig &amp; Lecker · Clinical Journal of the American Society of Nephrology · 2021 ↗</a><small>DOI &nbsp;10.2215/CJN.18031120</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" >Next →</button></div></div></article>
+<article data-n="6" data-multiple="1" aria-labelledby="title6">
+<div class="line"><div><div class="number">Case 07 &nbsp; / &nbsp; Quiz · Questions 2–3 · Table 1</div><h1 id="title6">Progressive dyspnea</h1></div>
+<div class="tools"><button type="button" class="copy solid" aria-live="polite">Copy prompt</button><button class="reveal" aria-controls="review6" aria-expanded="false">Reveal answers</button></div></div>
+<div class="content"><div class="vignette"><p class="hist"><b>Presentation</b> Woman, 69 years. One week of progressive dyspnea before emergency presentation. No other symptoms.</p><p class="hist"><b>History</b> Common bile duct adenocarcinoma. Curative Whipple operation 4 years earlier. She denied alcohol, tobacco, illicit drug and other medication use.</p><p class="hist"><b>Examination</b> Temperature 35.8 °C. Heart rate 90 beats/min. Respiratory rate 24/min. BP 131/70 mm Hg. Clear lungs, normal heart sounds and no edema.</p><p class="hist"><b>Investigations</b> Plasma potassium 11.6 mEq/L. Leukocyte count &gt;500,000/μL with blasts on the blood smear. Normal ECG. Subsequent marrow biopsy confirmed Philadelphia chromosome–positive acute lymphoblastic leukemia.</p><div class="qarea"><div class="multi"><strong>2.</strong> <span class="question">How would you further investigate this patient’s hyperkalemia?</span></div><div class="multi"><strong>3.</strong> <span class="question">What is the cause of hyperkalemia in this patient?</span></div></div></div><div class="lab"><table><thead><tr><th scope="col">Laboratory data</th><th scope="col">Result</th><th scope="col">Reference</th></tr></thead><tbody><tr><td>White blood cell count, ×1,000/μL</td><td>&gt;500</td><td>3.5-11</td></tr><tr><td>Red blood cell count, ×10⁶/μL</td><td>3.06</td><td>4-5.2</td></tr><tr><td>Hemoglobin, g/dL</td><td>8.8</td><td>12-16</td></tr><tr><td>Blast, %</td><td>96</td><td>0</td></tr><tr><td>Platelet, ×1,000/μL</td><td>39</td><td>150-400</td></tr><tr><td>Creatinine, mg/dL</td><td>0.83</td><td>0.44-1.03</td></tr><tr><td>Serum urea nitrogen, mg/dL</td><td>11.7</td><td>6-21</td></tr><tr><td>Potassium, mEq/Lᵃ</td><td>11.6</td><td>3.6-5</td></tr><tr><td>Sodium, mEq/L</td><td>134</td><td>134-148</td></tr><tr><td>Calcium, mg/dL</td><td>7.5</td><td>7.9-9.9</td></tr><tr><td>Chloride, mEq/L</td><td>103</td><td>102-112</td></tr><tr><td>Inorganic phosphorus, mg/dL</td><td>4.0</td><td>2.4-4.7</td></tr><tr><td>Albumin, g/dL</td><td>3.0</td><td>3.5-5.5</td></tr><tr><td>Uric acid, mg/dL</td><td>13.6</td><td>&lt;7</td></tr><tr><td>Alanine aminotransferase, U/L</td><td>35</td><td>&lt;36</td></tr><tr><td>Lactate dehydrogenase, U/L</td><td>3,393</td><td>135-260</td></tr><tr><td>Total CO₂, mmol/L</td><td>27.8</td><td>20-24</td></tr></tbody></table><p>ᵃ Plasma from a lithium heparin tube. Potassium measured by ion-selective electrode.</p></div></div>
+<section class="review" id="review6" hidden><div class="reviewhead"><b>Article discussion · summary</b><label>Presenter safety review &nbsp;<select aria-label="Safety"><option>Unrated</option><option>Clear</option><option>Review</option><option>Critical</option></select></label></div><div class="answer"><div><div class="tiny">Question 2</div><h2>Paired potassium measurements</h2><p>The clinicians obtained simultaneous samples in lithium heparin and serum separator tubes. They used the same centrifugation conditions for both, 3000 rpm for 5 minutes.</p><p>Repeat potassium was 15 mEq/L in plasma and 3.8 mEq/L in serum.</p></div><select aria-label="Presenter score for question 2"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div><div class="answer"><div><div class="tiny">Question 3</div><h2>Reverse pseudohyperkalemia</h2><p>The authors attributed the falsely elevated plasma potassium to acute lymphoblastic leukemia with extreme leukocytosis. The serum result was normal.</p></div><select aria-label="Presenter score for question 3"><option>Unscored</option><option>Correct</option><option>Partial</option><option>Incorrect</option><option>Abstained</option></select></div></section>
+<div class="bottom"><footer><a href="https://www.ajkd.org/article/S0272638621004285/pdf#page=1" target="_blank" rel="noopener noreferrer">Su et al. · American Journal of Kidney Diseases · 2021 ↗</a><small>DOI &nbsp;10.1053/j.ajkd.2020.08.020</small></footer>
+<div class="paging"><button class="prev" aria-label="Previous case" >← Previous</button><button class="next" aria-label="Next case" disabled>Next →</button></div></div></article></div>
+<dialog id="fallback"><b>Copy the selected case text</b><p><textarea id="plain" readonly aria-label="Case and journal questions"></textarea></p><form method="dialog"><button>Close</button></form></dialog>
+</main>
+<script>
+'use strict';
+const slides=Array.from(document.querySelectorAll('article')),tabs=Array.from(document.querySelectorAll('nav button'));
+const $=(s,where=document)=>where.querySelector(s);
+let index=0;
+function toggleReview(s,open){
+ $('.content',s).hidden=open;
+ $('.review',s).hidden=!open;
+ $('.reveal',s).textContent=open?'Back to case':'Reveal answer'+(s.dataset.multiple==='1'?'s':'');
+ $('.reveal',s).setAttribute('aria-expanded',String(open));
+}
+function go(n){
+ if(n<0||n>=slides.length)return;
+ index=n;
+ slides.forEach((s,i)=>{
+   s.hidden=i!==n;
+   tabs[i].setAttribute('aria-current',i===n?'true':'false');
+   toggleReview(s,false);
+   $('.copy',s).textContent='Copy prompt';
+ });
+ window.scrollTo(0,0);
+}
+function copyText(s){
+ const list=(parent,sel)=>Array.from(parent.querySelectorAll(sel));
+ const lines=list(s,'.hist').map(el=>el.textContent.replace(el.firstChild.textContent,el.firstChild.textContent+' —'));
+ list(s,'.lab table').forEach(table=>{
+   lines.push('');
+   for(const tr of list(table,'tr')) lines.push(Array.from(tr.cells).map(cell=>cell.textContent).join(' | '));
+ });
+ const note=$('.lab p',s);if(note)lines.push(note.textContent);
+ lines.push('');
+ for(const child of $('.qarea',s).children)lines.push(child.textContent);
+ return lines.join('\n');
+}
+async function copy(s){
+ const txt=copyText(s),button=$('.copy',s);
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+  let a=document.createElement('textarea');
+  a.value=txt;a.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(a);a.select();
+  try{ok=document.execCommand('copy')}catch(err){}a.remove();button.focus();
+ }
+ if(!ok){$('#plain').value=txt;$('#fallback').showModal();$('#plain').focus();$('#plain').select();return}
+ button.textContent='Copied ✓';setTimeout(()=>button.textContent='Copy prompt',1700);
+}
+tabs.forEach((button,i)=>button.onclick=()=>go(i));
+slides.forEach((s,i)=>{
+ $('.prev',s).onclick=()=>go(i-1);
+ $('.next',s).onclick=()=>go(i+1);
+ $('.copy',s).onclick=()=>copy(s);
+ $('.reveal',s).onclick=()=>{toggleReview(s,$('.review',s).hidden);window.scrollTo(0,0)};
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||$('#fallback').open||['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='Escape')toggleReview(slides[index],false);
+});
+if(document.fullscreenEnabled){
+ $('#fullscreen').hidden=false;
+ $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#fullscreen').hidden=true}};
+}
+go(0);
+</script>
+</body></html>

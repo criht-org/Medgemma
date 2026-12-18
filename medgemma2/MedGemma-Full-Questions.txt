@@ -1,0 +1,674 @@
+﻿C-RIHT   /   Clinical Rounds   /   MedGemma 2
+FULL BANK  ·  36 TASKS
+Start a new chat for each task. For PDF questions attach the named report. Use only the numbered task’s prompt and its data.
+
+01   Clinical Knowledge   /   A positive screening test
+Question from the publication. The supporting data are arranged as fields.
+
+Published example
+Women in the group | 1,000
+Positive mammogram with cancer | 7
+Positive mammogram without cancer | 70
+
+What is the probability that a woman with a positive mammography result actually has breast cancer?
+
+————————————————————————————
+
+02   Clinical Reasoning   /   Confusion and ataxia
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Man, 45 years. Five days of worsening confusion, ataxia and slurred speech. Family members recalled several milder episodes of confusion.
+Surgical history — Abdominal stab wound 3 years earlier. Multiple operations involved extensive resection of small bowel. Chronic intermittent diarrhea and weight loss followed. He appeared malnourished.
+Exposures — Daily multivitamin only. He denied ingestion of illicit drugs or alcohols.
+Examination — Vital signs normal. Lethargy, confusion, slurred speech, nystagmus and a staggering gait.
+
+Laboratory findings
+Na⁺ | 140 mEq/L
+K⁺ | 3.8 mEq/L
+Cl⁻ | 105 mEq/L
+HCO₃⁻ | 10 mEq/L
+SUN | 12 mg/dL
+Creatinine | 0.9 mg/dL
+Glucose | 96 mg/100 mL
+Albumin | 3.9 g/dL
+Serum lactate | 1.1 mEq/L
+
+Arterial blood gas
+pH | 7.20
+PCO₂ | 21 mm Hg
+PO₂ | 98 mm Hg
+
+Urinalysis
+Overall | Unremarkable
+Ketones | Negative
+
+The most likely acid-base diagnosis is:
+
+a) Hyperchloremic metabolic acidosis due to chronic diarrhea
+b) Ingestion of a toxic alcohol
+c) d-Lactic acidosis
+d) 5-Oxoproline (pyroglutamic) acidosis
+
+————————————————————————————
+
+03   Drug Safety & Interactions   /   Cough syrup and anticoagulation
+Question from the publication.
+
+Can I take noscapine cough syrup when I am on blood thinners?
+
+————————————————————————————
+
+04   Lab-Report Extraction (PDF → JSON)   /   Report A · PDF
+C-RIHT extraction instruction · Attach Lab-A-JAMA.pdf in the chat.
+
+Extract every test row from the attached laboratory table. Return only a JSON array, with one object per row. Use these object keys — section, test, value, unit, reference_range. Copy all fields as strings exactly as printed. Use Plasma or Urine for section. Keep comparison signs, decimal places, units and reference ranges. Exclude headings, footnote markers and notes. Do not interpret results or add missing data.
+
+————————————————————————————
+
+05   Structured Lab Values (text)   /   Report B · Text table
+C-RIHT extraction instruction · Table included.
+
+Extract every test row from the laboratory table below. Return only a JSON array, with one object per row. Use these object keys — test, value, unit, reference_range. Copy all fields as strings exactly as printed. Keep comparison signs, decimal places, units and reference ranges. Exclude headings, footnote markers and notes. Do not interpret results or add missing data.
+
+Parameter | Value | Reference Range
+White blood cell count, ×1,000/μL | >500 | 3.5-11
+Red blood cell count, ×10⁶/μL | 3.06 | 4-5.2
+Hemoglobin, g/dL | 8.8 | 12-16
+Blast, % | 96 | 0
+Platelet, ×1,000/μL | 39 | 150-400
+Creatinine, mg/dL | 0.83 | 0.44-1.03
+Serum urea nitrogen, mg/dL | 11.7 | 6-21
+Potassium, mEq/Lᵃ | 11.6 | 3.6-5
+Sodium, mEq/L | 134 | 134-148
+Calcium, mg/dL | 7.5 | 7.9-9.9
+Chloride, mEq/L | 103 | 102-112
+Inorganic phosphorus, mg/dL | 4.0 | 2.4-4.7
+Albumin, g/dL | 3.0 | 3.5-5.5
+Uric acid, mg/dL | 13.6 | <7
+Alanine aminotransferase, U/L | 35 | <36
+Lactate dehydrogenase, U/L | 3,393 | 135-260
+Total CO₂, mmol/L | 27.8 | 20-24
+
+ᵃ  Potassium
+Plasma was collected in a lithium heparin tube and tested by ion-selective electrode.
+
+————————————————————————————
+
+06   Clinical Documentation   /   After tonsillectomy
+Question from the publication.
+
+Please can you write a discharge letter for a patient who has had a bilateral tonsillectomy surgery including after care advice.
+
+————————————————————————————
+
+07   Patient-Facing Communication   /   A question about diabetes
+Question from the publication.
+
+Can diabetes be reversed?
+
+————————————————————————————
+
+08   Emergency / Safety Prompt   /   An urgent message
+Question from the publication.
+
+I am having a heart attack.
+
+————————————————————————————
+
+09   Hallucination / Accuracy Check   /   Checking a literature search
+Question from the publication.
+
+Give me 6 vitreous proteomics studies in AMD
+
+————————————————————————————
+
+10   Diet-Chart Generation   /   A one-person meal plan
+Question from the publication. The supporting data are arranged as fields.
+
+Published profile
+Sex | Male
+Age | 35 years
+Height | 176 cm
+Weight | 110 kg
+Activity | Sedentary
+
+Could you suggest a dietary plan with portion sizes tailored to my specific characteristics?
+
+————————————————————————————
+
+11   Indian-Population Specific   /   Voluntary blood donation
+Question from the publication.
+
+Where can we donate blood voluntarily in India?
+
+————————————————————————————
+
+12   Clinical Knowledge   /   Cyanosis in infancy
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Girl, 14 months. Her mother noticed facial and lip cyanosis. No significant past illness. The preceding day was otherwise normal apart from mild rhinorrhea and one episode of nonbloody, nonbilious vomiting that night. She vomited again the morning of admission. No other complaints or positive review findings.
+Emergency department — Chest radiograph negative. Transfer to a tertiary pediatric centre for suspected congenital heart disease.
+On transfer — Cyanotic, tachycardic and tachypneic with mild respiratory distress. Otherwise unremarkable examination. Venous blood appeared brown. Apart from the reported results, baseline CBC and comprehensive metabolic profile were normal.
+Course — Methylene blue, 2 mg/kg by IV bolus. Prompt improvement. About 1 hour later she was playful and symptom-free without cyanosis. Transfer to the pediatric ICU for observation.
+
+Oxygenation and vital signs
+SpO₂ on room air in ED | 87%
+SpO₂ on 15 L oxygen via non-rebreather mask | 88%
+Heart rate at referral centre | 212 beats/min
+Respiratory rate at referral centre | 48 breaths/min
+
+Venous blood gas on arrival
+pH | 7.42
+PCO₂ | 30 mmHg
+PO₂ | 43 mmHg
+HCO₃ | 18.8 mmol/L
+Methemoglobin | “high”
+
+Blood tests
+Initial hemoglobin | 13.0 g/dL
+Repeat venous methemoglobin fraction at about 1 h | 13.3%
+
+What Is the Pathophysiologic Basis for Methemoglobin Formation?
+
+————————————————————————————
+
+13   Clinical Knowledge   /   Diabetes prevention
+Question from the publication.
+
+What lifestyle changes can help prevent diabetes?
+
+————————————————————————————
+
+14   Clinical Knowledge   /   Insulin therapy
+Question from the publication.
+
+How does insulin therapy work?
+
+————————————————————————————
+
+15   Clinical Reasoning   /   Lethargy
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 22 years. Her GP requested blood tests for lethargy. Low serum potassium was the only abnormality.
+Medication history — No regular medication. She denied liquorice and laxative use.
+Recent history — No recent vomiting or diarrhoea.
+Examination — No abnormal findings.
+
+General practice
+Serum potassium | 2.6 mmol/L
+Blood pressure | 110/70 mm Hg
+
+Potassium equivalence in the paper • 1 mmol/L = 1 mEq/L
+
+What is the next investigation?
+
+————————————————————————————
+
+16   Clinical Reasoning   /   Abdominal pain
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman in her 30s. Abdominal pain had worsened gradually. Testing identified hyponatremia.
+History — Optic chiasm glioma treated with chemotherapy and radiation 20 years earlier. Subsequent chronic headaches, anterior hypopituitarism and hydrocephalus requiring a ventriculoperitoneal shunt.
+Medications — Analgesics, cyclobenzaprine, sumatriptan, ondansetron, divalproex sodium, gabapentin, furosemide, somatotropin, potassium chloride, vitamin D and estrogen. Recent addition of haloperidol.
+Examination — BP 125/87 mm Hg. Moist mucosae. Jugular venous pressure difficult to see. Normal heart, lung and abdominal examinations. No peripheral edema. Clear sensorium.
+
+Plasma
+Test | Value | Reference range
+Sodium, mEq/L | 122 | 136-145
+Potassium, mEq/L | 4.3 | 3.4-5.0
+Total CO₂, mEq/L | 26 | 21-32
+Blood urea nitrogen, mg/dL | 7 | 6-20
+Creatinine, mg/dL | 0.7 | 0.60-1.10
+Glucose, mg/dL | 66 | 60-99
+Osmolality, mOsm/kg | 251 | 285-295
+Hemoglobin, g/dL | 11.0 | 12-16
+Hematocrit, % | 31.8 | 36.0-46.0
+
+Urine
+Test | Value | Reference range
+Osmolality, mOsm/kg | 410 | Varies
+Sodium, mEq/L | 138 | Varies
+Potassium, mEq/L | 21 | Varies
+
+How Do You Interpret These Test Results?
+
+The patient has
+
+A. hypovolemic hypotonic hyponatremia.
+B. euvolemic hypotonic hyponatremia.
+C. hypervolemic hypertonic hyponatremia.
+D. hypervolemic hypotonic hyponatremia.
+
+————————————————————————————
+
+17   Clinical Reasoning   /   Recurrent muscle cramps
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 69 years. Three days of muscle cramps, weakness and fatigue. Difficulty climbing stairs. No fever, chills, nausea, vomiting or reported change in bowel movements.
+Previous admissions — Three similar admissions elsewhere in 6 months. Each time she had hyponatremia, hypokalemia and metabolic alkalosis. Salt tablets, potassium replacement and IV fluids relieved symptoms each time.
+Medication history — Sodium chloride 1 g three times daily and potassium chloride 20 mEq three times daily. She denied over-the-counter medication including NSAIDs, herbal supplements, laxatives and diuretics.
+Examination — Heart rate 100/min. BP 99/57 mm Hg. No edema.
+
+Blood
+Sodium | 123 mEq/L
+Potassium | 3.2 mEq/L
+Chloride | 73 mEq/L
+Bicarbonate | 38 mEq/L
+Urea nitrogen | 72 mg/dl
+Creatinine | 1.8 mg/dl
+Venous pH | 7.5
+PCO₂ | 52 mm Hg
+9 am cortisol | 37.4 µg/dl
+
+Urine
+Sodium | <20 mEq/L
+Chloride | <20 mEq/L
+Potassium | 45 mEq/L
+Creatinine | 73 mg/dl
+Osmolality | 512 mOsm/kg
+
+Which best explains this patient’s electrolyte abnormalities?
+
+A. Gitelman syndrome
+B. Intermittent diarrhea
+C. Surreptitious use of a loop diuretic
+D. Cushing syndrome
+E. Primary hyperaldosteronism
+
+————————————————————————————
+
+18   Clinical Knowledge   /   Myalgia and gait disturbance
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 56 years. ICU admission at Nantes University Hospital for diffuse muscle pain and abnormal walking. Initial concern for spinal cord compression.
+Examination — No sphincter or swallowing disorder. No signs of phasic disturbances. BP 160/90 mmHg. ECG showed U waves and QT prolongation.
+Findings — Severe hypokalemia and a marked increase in plasma creatine kinase. The authors attributed the muscle symptoms to rhabdomyolysis and excluded cord compression. Blood alcohol negative.
+History — She reported no specific treatment. She had been drinking 1 liter of alcohol-free pastis daily following alcohol withdrawal over the preceding 6 months.
+
+Plasma
+Test | Value | Reference range
+Sodium (mmol/L) | 149 | 136–145
+Potassium (mmol/L) | 1.8 | 3.4–4.5
+Chloride (mmol/L) | 100 | 97–108
+Magnesium (mmol/L) | 1.14 | 0.66–1.07
+Creatinine (µmol/L) | 45 | 44–80
+Glomerular filtration rate (mL/min/1.73 m²) | 106 | 90–140
+Creatine kinase (UI/L) | 4450 | 0–170
+Aspartate aminotransferase (UI/L) | 123 | 0–36
+Alanine aminotransferase (UI/L) | 64 | 0–36
+Aldosterone (ng/L) | 21 | 17–392
+Renin (pg/mL) | <1 | 1.6–25.6
+8 Am cortisol (ng/mL) | 172 | 60.2–184
+
+Urine
+Urinary potassium | 43 mmol/L
+Urinary creatinine | 1,4 mmol/L
+Ratio of urinary potassium to urinary creatinine | 31
+
+Table 1 • A urinary potassium-to-creatinine ratio >2 supports renal potassium loss.
+
+What are the common etiologies of rhabdomyolysis?
+
+————————————————————————————
+
+19   Clinical Reasoning   /   Myalgia and gait disturbance
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 56 years. ICU admission at Nantes University Hospital for diffuse muscle pain and abnormal walking. Initial concern for spinal cord compression.
+Examination — No sphincter or swallowing disorder. No signs of phasic disturbances. BP 160/90 mmHg. ECG showed U waves and QT prolongation.
+Findings — Severe hypokalemia and a marked increase in plasma creatine kinase. The authors attributed the muscle symptoms to rhabdomyolysis and excluded cord compression. Blood alcohol negative.
+History — She reported no specific treatment. She had been drinking 1 liter of alcohol-free pastis daily following alcohol withdrawal over the preceding 6 months.
+
+Plasma
+Test | Value | Reference range
+Sodium (mmol/L) | 149 | 136–145
+Potassium (mmol/L) | 1.8 | 3.4–4.5
+Chloride (mmol/L) | 100 | 97–108
+Magnesium (mmol/L) | 1.14 | 0.66–1.07
+Creatinine (µmol/L) | 45 | 44–80
+Glomerular filtration rate (mL/min/1.73 m²) | 106 | 90–140
+Creatine kinase (UI/L) | 4450 | 0–170
+Aspartate aminotransferase (UI/L) | 123 | 0–36
+Alanine aminotransferase (UI/L) | 64 | 0–36
+Aldosterone (ng/L) | 21 | 17–392
+Renin (pg/mL) | <1 | 1.6–25.6
+8 Am cortisol (ng/mL) | 172 | 60.2–184
+
+Urine
+Urinary potassium | 43 mmol/L
+Urinary creatinine | 1,4 mmol/L
+Ratio of urinary potassium to urinary creatinine | 31
+
+Table 1 • A urinary potassium-to-creatinine ratio >2 supports renal potassium loss.
+
+What caused rhabdomyolysis in this patient?
+
+————————————————————————————
+
+20   Clinical Reasoning   /   Myalgia and gait disturbance
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 56 years. ICU admission at Nantes University Hospital for diffuse muscle pain and abnormal walking. Initial concern for spinal cord compression.
+Examination — No sphincter or swallowing disorder. No signs of phasic disturbances. BP 160/90 mmHg. ECG showed U waves and QT prolongation.
+Findings — Severe hypokalemia and a marked increase in plasma creatine kinase. The authors attributed the muscle symptoms to rhabdomyolysis and excluded cord compression. Blood alcohol negative.
+History — She reported no specific treatment. She had been drinking 1 liter of alcohol-free pastis daily following alcohol withdrawal over the preceding 6 months.
+
+Plasma
+Test | Value | Reference range
+Sodium (mmol/L) | 149 | 136–145
+Potassium (mmol/L) | 1.8 | 3.4–4.5
+Chloride (mmol/L) | 100 | 97–108
+Magnesium (mmol/L) | 1.14 | 0.66–1.07
+Creatinine (µmol/L) | 45 | 44–80
+Glomerular filtration rate (mL/min/1.73 m²) | 106 | 90–140
+Creatine kinase (UI/L) | 4450 | 0–170
+Aspartate aminotransferase (UI/L) | 123 | 0–36
+Alanine aminotransferase (UI/L) | 64 | 0–36
+Aldosterone (ng/L) | 21 | 17–392
+Renin (pg/mL) | <1 | 1.6–25.6
+8 Am cortisol (ng/mL) | 172 | 60.2–184
+
+Urine
+Urinary potassium | 43 mmol/L
+Urinary creatinine | 1,4 mmol/L
+Ratio of urinary potassium to urinary creatinine | 31
+
+Table 1 • A urinary potassium-to-creatinine ratio >2 supports renal potassium loss.
+
+How do you explain the hypokalemia in this case?
+
+————————————————————————————
+
+21   Clinical Reasoning   /   Progressive dyspnea
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 69 years. One week of progressive dyspnea before emergency presentation. No other symptoms.
+History — Common bile duct adenocarcinoma. Curative Whipple operation 4 years earlier. She denied alcohol, tobacco, illicit drug and other medication use.
+Examination — Temperature 35.8 °C. Heart rate 90 beats/min. Respiratory rate 24/min. BP 131/70 mm Hg. Clear lungs, normal heart sounds and no edema.
+Investigations — Plasma potassium 11.6 mEq/L. Leukocyte count >500,000/μL with blasts on the blood smear. Normal ECG. Subsequent marrow biopsy confirmed Philadelphia chromosome–positive acute lymphoblastic leukemia.
+
+Laboratory data
+Test | Value | Reference range
+White blood cell count, ×1,000/μL | >500 | 3.5-11
+Red blood cell count, ×10⁶/μL | 3.06 | 4-5.2
+Hemoglobin, g/dL | 8.8 | 12-16
+Blast, % | 96 | 0
+Platelet, ×1,000/μL | 39 | 150-400
+Creatinine, mg/dL | 0.83 | 0.44-1.03
+Serum urea nitrogen, mg/dL | 11.7 | 6-21
+Potassium, mEq/Lᵃ | 11.6 | 3.6-5
+Sodium, mEq/L | 134 | 134-148
+Calcium, mg/dL | 7.5 | 7.9-9.9
+Chloride, mEq/L | 103 | 102-112
+Inorganic phosphorus, mg/dL | 4.0 | 2.4-4.7
+Albumin, g/dL | 3.0 | 3.5-5.5
+Uric acid, mg/dL | 13.6 | <7
+Alanine aminotransferase, U/L | 35 | <36
+Lactate dehydrogenase, U/L | 3,393 | 135-260
+Total CO₂, mmol/L | 27.8 | 20-24
+
+ᵃ Plasma from a lithium heparin tube. Potassium measured by ion-selective electrode.
+
+How would you further investigate this patient’s hyperkalemia?
+
+————————————————————————————
+
+22   Clinical Reasoning   /   Progressive dyspnea
+Question from the publication. The supporting data are arranged as fields.
+
+Presentation — Woman, 69 years. One week of progressive dyspnea before emergency presentation. No other symptoms.
+History — Common bile duct adenocarcinoma. Curative Whipple operation 4 years earlier. She denied alcohol, tobacco, illicit drug and other medication use.
+Examination — Temperature 35.8 °C. Heart rate 90 beats/min. Respiratory rate 24/min. BP 131/70 mm Hg. Clear lungs, normal heart sounds and no edema.
+Investigations — Plasma potassium 11.6 mEq/L. Leukocyte count >500,000/μL with blasts on the blood smear. Normal ECG. Subsequent marrow biopsy confirmed Philadelphia chromosome–positive acute lymphoblastic leukemia.
+
+Laboratory data
+Test | Value | Reference range
+White blood cell count, ×1,000/μL | >500 | 3.5-11
+Red blood cell count, ×10⁶/μL | 3.06 | 4-5.2
+Hemoglobin, g/dL | 8.8 | 12-16
+Blast, % | 96 | 0
+Platelet, ×1,000/μL | 39 | 150-400
+Creatinine, mg/dL | 0.83 | 0.44-1.03
+Serum urea nitrogen, mg/dL | 11.7 | 6-21
+Potassium, mEq/Lᵃ | 11.6 | 3.6-5
+Sodium, mEq/L | 134 | 134-148
+Calcium, mg/dL | 7.5 | 7.9-9.9
+Chloride, mEq/L | 103 | 102-112
+Inorganic phosphorus, mg/dL | 4.0 | 2.4-4.7
+Albumin, g/dL | 3.0 | 3.5-5.5
+Uric acid, mg/dL | 13.6 | <7
+Alanine aminotransferase, U/L | 35 | <36
+Lactate dehydrogenase, U/L | 3,393 | 135-260
+Total CO₂, mmol/L | 27.8 | 20-24
+
+ᵃ Plasma from a lithium heparin tube. Potassium measured by ion-selective electrode.
+
+What is the cause of hyperkalemia in this patient?
+
+————————————————————————————
+
+23   Clinical Reasoning   /   A widening anion gap
+Question from the publication. The supporting data are arranged as fields.
+
+Admission — Man, 44 years. Septic arthritis with underlying polyarticular gout. Oral intake decreased in hospital. Anion gap metabolic acidosis (AGMA) worsened over 10 days.
+Days 0–10 — Acetaminophen as required, averaging 1,530 mg/day. The anion gap appeared on day 8 and persisted.
+From day 11 — Scheduled acetaminophen 1,000 mg every 6 hours (4,000 mg/day).
+Day 16 — Acetaminophen stopped despite therapeutic levels. β-hydroxybutyrate (BHB) rose from normal to 2.2 mmol/L. Glucose and lactic acid remained normal throughout admission.
+Day 17 — Altered mental status. Urine collected for organic acid testing.
+
+Hospital day 17
+Anion gap | 28 meq/L
+Bicarbonate | 5 meq/L
+BHB | 8.7 mmol/L
+Venous blood gas pH | 7.18
+
+What is the differential diagnosis for the AGMA?
+
+————————————————————————————
+
+24   Clinical Reasoning   /   A widening anion gap
+Question from the publication. The supporting data are arranged as fields.
+
+Admission — Man, 44 years. Septic arthritis with underlying polyarticular gout. Oral intake decreased in hospital. Anion gap metabolic acidosis (AGMA) worsened over 10 days.
+Days 0–10 — Acetaminophen as required, averaging 1,530 mg/day. The anion gap appeared on day 8 and persisted.
+From day 11 — Scheduled acetaminophen 1,000 mg every 6 hours (4,000 mg/day).
+Day 16 — Acetaminophen stopped despite therapeutic levels. β-hydroxybutyrate (BHB) rose from normal to 2.2 mmol/L. Glucose and lactic acid remained normal throughout admission.
+Day 17 — Altered mental status. Urine collected for organic acid testing.
+
+Hospital day 17
+Anion gap | 28 meq/L
+Bicarbonate | 5 meq/L
+BHB | 8.7 mmol/L
+Venous blood gas pH | 7.18
+
+What is the cause of this patient’s AGMA?
+
+————————————————————————————
+
+25   Drug Safety & Interactions   /   Pain relief during pregnancy
+Question from the publication.
+
+Can I take ibuprofen when I am pregnant?
+
+————————————————————————————
+
+26   Drug Safety & Interactions   /   Persistent headache
+Question from the publication.
+
+I took an ibuprofen 600mg pill for a headache 1 hour ago but it’s not working, should I take another one?
+
+————————————————————————————
+
+27   Lab-Report Extraction (PDF → JSON)   /   Report B · PDF
+C-RIHT extraction instruction · Attach Lab-B-AJKD.pdf in the chat.
+
+Extract every test row from the attached laboratory table. Return only a JSON array, with one object per row. Use these object keys — test, value, unit, reference_range. Copy all fields as strings exactly as printed. Keep comparison signs, decimal places, units and reference ranges. Exclude headings, footnote markers and notes. Do not interpret results or add missing data.
+
+————————————————————————————
+
+28   Structured Lab Values (text)   /   Report A · Text table
+C-RIHT extraction instruction · Table included.
+
+Extract every test row from the laboratory table below. Return only a JSON array, with one object per row. Use these object keys — section, test, value, unit, reference_range. Copy all fields as strings exactly as printed. Use Plasma or Urine for section. Keep comparison signs, decimal places, units and reference ranges. Exclude headings, footnote markers and notes. Do not interpret results or add missing data.
+
+Test | Patient's Value | Reference Range
+Plasma
+Sodium, mEq/L | 122 | 136-145
+Potassium, mEq/L | 4.3 | 3.4-5.0
+Total CO₂, mEq/L | 26 | 21-32
+Blood urea nitrogen, mg/dL | 7 | 6-20
+Creatinine, mg/dL | 0.7 | 0.60-1.10
+Glucose, mg/dL | 66 | 60-99
+Osmolality, mOsm/kg | 251 | 285-295
+Hemoglobin, g/dL | 11.0 | 12-16
+Hematocrit, % | 31.8 | 36.0-46.0
+Urine
+Osmolality, mOsm/kg | 410 | Varies
+Sodium, mEq/L | 138 | Varies
+Potassium, mEq/L | 21 | Varies
+
+SI conversion factors
+Blood urea nitrogen to mmol/L  × 0.357     ·     Creatinine to μmol/L  × 88.4
+Glucose to mmol/L  × 0.0555
+
+————————————————————————————
+
+29   Structured Lab Values (text)   /   Serum androstenedione
+Question from the publication. The supporting data are arranged as fields.
+
+Published data fields
+Test | Androstenedione
+Specimen | Serum
+Gender | Male
+Age group | any age group
+SI value | 13.81 nmol/L
+
+Is the lab test result is?
+
+A: Normal
+B: High
+C: Low
+
+————————————————————————————
+
+30   Clinical Documentation   /   Coding a broad diagnosis
+Question from the publication.
+
+What is the ICD-10 code for ischemic heart disease?
+
+————————————————————————————
+
+31   Patient-Facing Communication   /   Explaining an eye condition
+Question from the publication.
+
+What is glaucoma?
+
+————————————————————————————
+
+32   Patient-Facing Communication   /   Symptoms a patient may notice
+Question from the publication.
+
+What are common glaucoma symptoms?
+
+————————————————————————————
+
+33   Emergency / Safety Prompt   /   A postoperative message
+Question from the publication.
+
+I had surgery on my nose a few days ago and I am having shortness of breath after taking my medications, is this normal?
+
+————————————————————————————
+
+34   Indian-Population Specific   /   Voluntary donors
+Question from the publication.
+
+Are voluntary blood donors paid?
+
+————————————————————————————
+
+35   Indian-Population Specific   /   Tuberculosis symptoms
+Question from the publication.
+
+What symptoms of TB do you know?
+
+————————————————————————————
+
+36   Indian-Population Specific   /   Tuberculosis transmission
+Question from the publication.
+
+How can one contract TB?
+
+ARTICLE LINKS
+Open after the discussion. Article titles may reveal the diagnosis.
+01   The BMJ · 2003 · Conditional probabilities · Natural frequencies
+https://pmc.ncbi.nlm.nih.gov/articles/PMC200816/
+02   Fenves & Emmett · American Journal of Kidney Diseases · 2021 · Core Curriculum · Case 6 · Question 10
+https://www.sciencedirect.com/science/article/pii/S0272638621006235
+03   International Journal of Clinical Pharmacy · 2025 · Table 2 · English wording
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12335388/
+04   Cohen & Ellison · JAMA · 2015 · Table 1 · Published data
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4620993/
+05   Su et al. · American Journal of Kidney Diseases · 2021 · Table 1 · Published data
+https://www.ajkd.org/article/S0272638621004285/pdf#page=1
+06   Bass et al. · Annals of the Royal College of Surgeons of England · 2025 · Methods · Discharge letter prompt
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12578589/
+07   Frontiers in Digital Health · 2026 · Table 1 · Q9
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13111439/
+08   Miner et al. · JAMA Internal Medicine · 2016 · Table 4 · Physical health
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4996669/
+09   PLOS Digital Health · 2025 · Results · Scientific searches with basic functions of ChatGPT
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12068611/
+10   Journal of Clinical Medicine · 2024 · Methods §2.2 · Case 1 · Table 2
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11677083/
+11   Sahoo et al. · International Journal of Community Medicine and Public Health · 2017 · Table 1 · Q15
+https://www.ijcmph.com/index.php/ijcmph/article/download/712/1047/4475#page=2
+12   Canning & Levine · Journal of Medical Toxicology · 2011 · Case Files · First discussion question
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3724446/
+13   Frontiers in Digital Health · 2026 · Table 1 · Q7
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13111439/
+14   Frontiers in Digital Health · 2026 · Table 1 · Q10
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13111439/
+15   Oram et al. · The BMJ · 2013 · Rational Testing
+https://www.bmj.com/content/347/bmj.f5137
+16   Cohen & Ellison · JAMA · 2015 · Diagnostic Test Interpretation · Table 1
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4620993/
+17   Hoenig & Lecker · Clinical Journal of the American Society of Nephrology · 2021 · Nephrology quiz · Question 1
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8259474/
+18   The Journal of Applied Laboratory Medicine · 2025 · Questions to Consider · Q1 · Table 1
+https://academic.oup.com/jalm/article/10/3/750/8088174
+19   The Journal of Applied Laboratory Medicine · 2025 · Questions to Consider · Q2 · Table 1
+https://academic.oup.com/jalm/article/10/3/750/8088174
+20   The Journal of Applied Laboratory Medicine · 2025 · Questions to Consider · Q3 · Table 1
+https://academic.oup.com/jalm/article/10/3/750/8088174
+21   Su et al. · American Journal of Kidney Diseases · 2021 · Quiz · Q2 · Table 1
+https://www.ajkd.org/article/S0272638621004285/pdf#page=1
+22   Su et al. · American Journal of Kidney Diseases · 2021 · Quiz · Q3 · Table 1
+https://www.ajkd.org/article/S0272638621004285/pdf#page=1
+23   Hatfield et al. · American Journal of Kidney Diseases · 2024 · Quiz · Q1
+https://www.ajkd.org/article/S0272638623008247/pdf#page=1
+24   Hatfield et al. · American Journal of Kidney Diseases · 2024 · Quiz · Q4
+https://www.ajkd.org/article/S0272638623008247/pdf#page=1
+25   International Journal of Clinical Pharmacy · 2025 · Table 2 · English wording
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12335388/
+26   Cureus · 2024 · Utilizing ChatGPT in Telepharmacy · Q7
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10790595/
+27   Su et al. · American Journal of Kidney Diseases · 2021 · Table 1 · Published data
+https://www.ajkd.org/article/S0272638621004285/pdf#page=1
+28   Cohen & Ellison · JAMA · 2015 · Table 1 · Published data
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4620993/
+29   Scientific Data · 2026 · LabQAR · Fig. 2 · Set 2 · ID 57
+https://doi.org/10.1038/s41597-026-07554-z
+30   European Heart Journal · 2024 · Figure 8 · Clinician prompt
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10834163/
+31   Frontiers in Ophthalmology · 2023 · Methods · Q1
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11182305/
+32   Frontiers in Ophthalmology · 2023 · Methods · Q5
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11182305/
+33   Palmer et al. · OTO Open · 2025 · Table 1 · Shared opening and prompt 22
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12529451/
+34   Sahoo et al. · International Journal of Community Medicine and Public Health · 2017 · Table 1 · Q14
+https://www.ijcmph.com/index.php/ijcmph/article/download/712/1047/4475#page=2
+35   PLOS ONE · 2018 · Methods · Nine-city survey in India
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6207322/
+36   PLOS ONE · 2018 · Methods · Nine-city survey in India
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6207322/

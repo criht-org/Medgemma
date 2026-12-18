@@ -256,7 +256,7 @@ def _get_device_strategy(model_name: str = ""):
 
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
-        vram_gb = torch.cuda.get_device_properties(0).total_mem / (1024 ** 3)
+        vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
 
         # Prefer bfloat16 for stability if supported by GPU
         bf16_supported = torch.cuda.is_bf16_supported()

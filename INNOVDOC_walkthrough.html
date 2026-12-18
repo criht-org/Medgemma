@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>INNOVDOC — MedGemma 2 Walkthrough</title>
+<style>
+  :root{
+    --ink:#111418;
+    --muted:#6b7280;
+    --faint:#9ca3af;
+    --line:#e6e8eb;
+    --accent:#2e86de;
+    --accent-soft:#eef5fd;
+    --sb:#f7f8fa;
+    --sb-line:#e9ebee;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:#fff;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  /* ── top bar ─────────────────────────────────────────── */
+  .topbar{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 40px 0;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--faint);
+  }
+  .topbar strong{color:var(--ink);font-weight:600;letter-spacing:.06em;}
+  .track{height:2px;background:var(--line);margin:14px 40px 0;position:relative;overflow:hidden;}
+  .track > i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:5%;transition:width .35s cubic-bezier(.4,0,.2,1);}
+
+  /* ── slide stage ─────────────────────────────────────── */
+  .stage{flex:1 1 auto;position:relative;min-height:0;}
+  .slide{
+    position:absolute;inset:0;
+    padding:34px 40px 10px;
+    display:none;
+    grid-template-columns:296px 1fr;
+    gap:52px;
+    align-content:start;
+    overflow:auto;
+  }
+  .slide.is-active{display:grid;animation:fade .32s ease both;}
+  .slide.plain{grid-template-columns:1fr;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ── content column ──────────────────────────────────── */
+  .eyebrow{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 14px;
+  }
+  h1{font-size:46px;line-height:1.1;font-weight:650;letter-spacing:-.025em;margin:0 0 18px;}
+  h2{font-size:34px;line-height:1.18;font-weight:640;letter-spacing:-.02em;margin:0 0 8px;}
+  .lede{font-size:17px;line-height:1.65;color:var(--muted);margin:0 0 24px;max-width:60ch;}
+  p{font-size:15.5px;line-height:1.7;color:#3f4650;margin:0 0 14px;max-width:66ch;}
+  ul{margin:0 0 18px;padding:0;list-style:none;max-width:66ch;}
+  li{
+    position:relative;padding:0 0 11px 22px;
+    font-size:15.5px;line-height:1.65;color:#3f4650;
+  }
+  li::before{
+    content:"";position:absolute;left:2px;top:.62em;
+    width:6px;height:6px;border-radius:50%;background:var(--accent);
+  }
+  li b{color:var(--ink);font-weight:620;}
+  .hint{
+    font-size:13.5px;color:var(--muted);background:var(--sb);
+    border-left:2px solid var(--accent);padding:11px 16px;margin:16px 0 0;max-width:62ch;
+    line-height:1.6;
+  }
+  .hint b{color:var(--ink);}
+
+  /* ── tables ──────────────────────────────────────────── */
+  table{border-collapse:collapse;width:100%;max-width:760px;font-size:14.5px;margin:6px 0 18px;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;}
+  td b{font-weight:620;}
+  tr.hi td{background:var(--accent-soft);}
+  .num{font-variant-numeric:tabular-nums;}
+
+  /* ── cards ───────────────────────────────────────────── */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:4px 0 18px;}
+  .card{border:1px solid var(--line);padding:16px 18px;border-radius:3px;}
+  .card h4{margin:0 0 6px;font-size:14.5px;font-weight:640;}
+  .card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:none;}
+  .card .tag{
+    display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px;font-weight:600;
+  }
+
+  /* ── sidebar mock ────────────────────────────────────── */
+  .sb{
+    background:var(--sb);border:1px solid var(--sb-line);
+    padding:20px 16px 22px;font-size:13px;align-self:start;
+    position:sticky;top:0;
+  }
+  .sb-brand .t{color:var(--accent);font-size:19px;font-weight:700;letter-spacing:-.01em;}
+  .sb-brand .s{font-style:italic;color:var(--muted);font-size:11.5px;margin-top:2px;}
+  .sb hr{border:0;border-top:1px solid var(--sb-line);margin:14px 0;}
+  .sb-group{
+    font-size:12.5px;font-weight:660;color:var(--ink);margin:14px 0 9px;
+  }
+  .sb-item{
+    padding:8px 10px;margin:0 -10px 3px;border-left:2px solid transparent;
+    border-radius:2px;transition:background .2s,border-color .2s;opacity:.42;
+  }
+  .sb-item.on{opacity:1;background:var(--accent-soft);border-left-color:var(--accent);}
+  .sb-item .lbl{display:block;color:#4b5563;margin-bottom:5px;font-size:12.5px;}
+  .sb-item.on .lbl{color:var(--ink);font-weight:600;}
+  .w{background:#fff;border:1px solid #d7dbe0;border-radius:3px;padding:6px 9px;font-size:12px;color:#4b5563;}
+  .w.pw{letter-spacing:.14em;color:var(--faint);}
+  .w.sel{display:flex;justify-content:space-between;align-items:center;}
+  .w.sel span:last-child{color:var(--faint);}
+  .w.drop{border-style:dashed;color:var(--faint);text-align:center;padding:14px 9px;}
+  .tog{width:34px;height:18px;border-radius:9px;background:#cbd2da;position:relative;flex:0 0 auto;}
+  .tog.on{background:var(--accent);}
+  .tog::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s;}
+  .tog.on::after{left:18px;}
+  .row{display:flex;align-items:center;gap:9px;}
+  .row span{font-size:12px;color:#4b5563;}
+  .sld{margin-top:7px;}
+  .sld .bar{height:4px;background:#dfe3e8;border-radius:2px;position:relative;}
+  .sld .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:2px;}
+  .sld .knob{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent);transform:translateX(-50%);}
+  .sld .vals{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:5px;}
+  .sld .cur{font-size:11.5px;color:var(--ink);font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;}
+
+  /* ── footer / nav ────────────────────────────────────── */
+  .foot{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 40px 22px;
+  }
+  .dots{display:flex;gap:7px;align-items:center;flex-wrap:wrap;max-width:70%;}
+  .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--line);
+    border:0;padding:0;cursor:pointer;transition:.2s;
+  }
+  .dot:hover{background:#c9ced5;}
+  .dot.on{background:var(--accent);transform:scale(1.35);}
+  .nav{display:flex;align-items:center;gap:14px;}
+  .count{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:.06em;min-width:58px;text-align:center;}
+  .arrow{
+    width:34px;height:34px;border:1px solid var(--line);background:#fff;
+    border-radius:50%;cursor:pointer;color:var(--ink);font-size:15px;line-height:1;
+    display:flex;align-items:center;justify-content:center;transition:.18s;
+  }
+  .arrow:hover{border-color:var(--accent);color:var(--accent);}
+  .arrow:disabled{opacity:.3;cursor:default;}
+  .arrow:disabled:hover{border-color:var(--line);color:var(--ink);}
+
+  .kbd{
+    font-size:11px;color:var(--faint);border:1px solid var(--line);
+    border-radius:3px;padding:1px 5px;font-family:inherit;
+  }
+
+  @media (max-width:900px){
+    .slide{grid-template-columns:1fr;gap:24px;padding:24px 22px 8px;}
+    .sb{position:static;}
+    h1{font-size:32px;} h2{font-size:26px;}
+    .cards{grid-template-columns:1fr;}
+    .topbar,.foot,.track{padding-left:22px;padding-right:22px;}
+    .dots{max-width:55%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span><strong>INNOVDOC</strong> &nbsp;·&nbsp; MedGemma&nbsp;2 Walkthrough</span>
+  <span id="section">Intro</span>
+</div>
+<div class="track"><i id="bar"></i></div>
+
+<div class="stage" id="stage">
+
+  <!-- 1 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Intro">
+    <div>
+      <p class="eyebrow">Walkthrough · December 2026</p>
+      <h1>INNOVDOC</h1>
+      <p class="lede">
+        A multimodal medical document chat box built on <b>MedGemma&nbsp;2</b> —
+        Google's open health-AI model family, released 3 December 2026.
+      </p>
+      <ul>
+        <li><b>What this deck covers</b> — the MedGemma&nbsp;2 model family, its applications, and every control in the Streamlit sidebar.</li>
+        <li><b>Developed by</b> Dr. R. K. Ramanan</li>
+        <li><b>Runs on</b> Streamlit · PyTorch · Hugging Face <code>transformers&nbsp;≥&nbsp;5.15</code></li>
+      </ul>
+      <div class="hint">
+        Navigate with <span class="kbd">←</span> <span class="kbd">→</span> arrow keys,
+        <span class="kbd">Space</span>, or the dots below.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Intro">
+    <div>
+      <p class="eyebrow">The application</p>
+      <h2>What INNOVDOC does</h2>
+      <p class="lede">One chat box that reads clinical files and answers questions about them.</p>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Input</span>
+          <h4>Multimodal case files</h4>
+          <p>PDF, PNG/JPG, DICOM (<code>.dcm</code>), CSV, Excel and plain text — up to 200 MB per file.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Reasoning</span>
+          <h4>MedGemma 2 chat</h4>
+          <p>Instruction-tuned on Gemma&nbsp;4 with an optional thinking pass before the answer.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Analysis modes</span>
+          <h4>Prompt templates</h4>
+          <p>General analysis, object detection, localisation and detailed report — each reshapes the system prompt.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Optional</span>
+          <h4>Grounding DINO detector</h4>
+          <p>A separate vision model that draws bounding boxes for tumours, nodules, fractures and more.</p>
+        </div>
+      </div>
+      <div class="hint">
+        <b>Note:</b> MedGemma 2 outputs <b>text only</b>. Boxes come from Grounding DINO, not from MedGemma itself.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="MedGemma 2">
+    <div>
+      <p class="eyebrow">The model</p>
+      <h2>What changed in MedGemma 2</h2>
+      <p class="lede">
+        MedGemma 1 and 1.5 answered questions about images. MedGemma 2 is built to
+        <b>act</b> — call tools, cite sources, and reason step by step.
+      </p>
+      <ul>
+        <li><b>Built on Gemma 4</b> — same decoder-only transformer, no architectural modifications.</li>
+        <li><b>Native medical tool calling</b> — generates SQL and HL7 FHIR queries, plus Python for clinical calculations, to run in your own sandbox.</li>
+        <li><b>Grounding &amp; citations</b> — anchors answers in supplied guidelines or literature and cites the passage, so a clinician can verify it.</li>
+        <li><b>Chain-of-thought reasoning</b> — a thinking pass before the answer (the <span class="kbd">Thinking mode</span> toggle).</li>
+        <li><b>Multimodal in, text out</b> — 2D images, volumes, video, clinical text and FHIR records. Audio dictation is native on E4B only.</li>
+        <li><b>Long context</b> — validated at <b>128K tokens</b>, for longitudinal EHRs and long reports.</li>
+      </ul>
+      <div class="hint">
+        Key paper: <b>Sellergren et al., “An open vision-language model for diverse medical applications,” Nature Medicine (2026).</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="MedGemma 2">
+    <div>
+      <p class="eyebrow">Model lineup</p>
+      <h2>How many MedGemma 2 models are there?</h2>
+      <p class="lede">
+        <b>Two sizes — and 26B MoE is the biggest.</b> There is no larger MedGemma 2.
+        Google's model card states MedGemma 2 “is released as two instruction-tuned checkpoints,”
+        and Hugging Face hosts exactly two <code>medgemma-2-*</code> repositories.
+      </p>
+      <table>
+        <tr><th>Build</th><th>Parameters</th><th>Memory (bf16)</th><th>Target hardware</th></tr>
+        <tr class="hi">
+          <td><b>26B MoE (A4B)</b><br /><span style="color:var(--muted);font-size:13px">google/medgemma-2-26B-A4B-it</span></td>
+          <td>25.2B total<br /><span style="color:var(--muted);font-size:13px">3.8B active/token · 8 of 128 experts</span></td>
+          <td><b>~58 GB</b><br /><span style="color:var(--muted);font-size:13px">80 GB+ GPU</span></td>
+          <td>Hospital on-prem, private cloud, local hosting</td>
+        </tr>
+        <tr>
+          <td><b>E4B</b><br /><span style="color:var(--muted);font-size:13px">google/medgemma-2-E4B-it</span></td>
+          <td>~8B total<br /><span style="color:var(--muted);font-size:13px">4.5B effective · dense</span></td>
+          <td><b>~18 GB</b><br /><span style="color:var(--muted);font-size:13px">24 GB+ GPU</span></td>
+          <td>Offline workstations, full-precision fine-tuning</td>
+        </tr>
+        <tr>
+          <td><b>E4B .litertlm</b><br /><span style="color:var(--muted);font-size:13px">4-bit mixed precision</span></td>
+          <td>same as E4B</td>
+          <td><b>~4–5 GB</b><br /><span style="color:var(--muted);font-size:13px">12 GB+ device</span></td>
+          <td>Phones, tablets, desktops via LiteRT-LM</td>
+        </tr>
+      </table>
+      <div class="hint">
+        <b>So where does “27B” come from?</b> <code>medgemma-27b-it</code> is <b>MedGemma 1</b> — built on
+        <b>Gemma 3</b>, an older generation with no thinking and no native tool calling.
+        It appears in the app dropdown as a legacy option, not as part of MedGemma 2.
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="MedGemma 2">
+    <div>
+      <p class="eyebrow">Model lineup</p>
+      <h2>Side-by-side specifications</h2>
+      <table>
+        <tr><th>Property</th><th>MedGemma 2 E4B</th><th>MedGemma 2 26B MoE</th></tr>
+        <tr><td>Architecture</td><td>Dense (Gemma 4 E4B)</td><td>Mixture-of-Experts (Gemma 4)</td></tr>
+        <tr><td>Total parameters</td><td class="num">~8B incl. embeddings</td><td class="num">25.2B</td></tr>
+        <tr><td>Active parameters</td><td class="num">4.5B effective</td><td class="num">3.8B per token</td></tr>
+        <tr><td>Layers</td><td class="num">42</td><td class="num">30</td></tr>
+        <tr><td>Experts</td><td>— (dense)</td><td class="num">8 active / 128 total + 1 shared</td></tr>
+        <tr><td>Context length</td><td class="num">128K validated</td><td class="num">128K validated (256K rated)</td></tr>
+        <tr><td>Vocabulary</td><td class="num">262K</td><td class="num">262K</td></tr>
+        <tr><td>Vision encoder</td><td class="num">~150M</td><td class="num">~550M</td></tr>
+        <tr><td>Audio encoder</td><td class="num">~300M</td><td>none</td></tr>
+        <tr class="hi"><td><b>Input modalities</b></td><td>Text, vision, <b>audio</b></td><td>Text, vision</td></tr>
+        <tr><td>Output</td><td>Text only</td><td>Text only</td></tr>
+        <tr><td>Inference memory</td><td class="num">~18 GB</td><td class="num">~58 GB</td></tr>
+      </table>
+      <div class="hint">‡ Figures based on the Gemma 4 technical report. Source: MedGemma 2 model card, Google for Developers.</div>
+    </div>
+  </section>
+
+  <!-- 6 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Applications">
+    <div>
+      <p class="eyebrow">Where it's used</p>
+      <h2>Applications of MedGemma</h2>
+      <p class="lede">Four official use-case families from Google's Health AI Developer Foundations.</p>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">01</span>
+          <h4>Medical image interpretation</h4>
+          <p>Generate reports or answer natural-language questions about 2D images across <b>radiology, dermatology, ophthalmology and pathology</b>.</p>
+        </div>
+        <div class="card">
+          <span class="tag">02</span>
+          <h4>Clinical reasoning over text</h4>
+          <p>Patient interviewing, triaging, clinical decision support, summarisation, and extracting structure from unstructured notes and <b>FHIR</b> records.</p>
+        </div>
+        <div class="card">
+          <span class="tag">03</span>
+          <h4>Agentic clinical workflows</h4>
+          <p>The reasoning backbone of agents that query patient records, compute clinical scores with generated code, and ground answers in guidelines.</p>
+        </div>
+        <div class="card">
+          <span class="tag">04</span>
+          <h4>Offline, on-device apps</h4>
+          <p>Point-of-care apps on phones, tablets and desktops using <b>E4B + LiteRT-LM</b> — 4-bit, ~4–5 GB, no network required.</p>
+        </div>
+      </div>
+      <div class="hint">
+        <b>Training data covers:</b> chest X-ray, histopathology, dermatology, fundus, CT, MRI, ECG, surgical video,
+        ultrasound, mammography, genomics and agentic tool-use trajectories.
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Applications">
+    <div>
+      <p class="eyebrow">Evidence</p>
+      <h2>Benchmarks vs. the Gemma 4 base</h2>
+      <p class="lede">MedGemma 2 improves on its own foundation model across clinical tool-use and EHR benchmarks.</p>
+      <table>
+        <tr><th>Benchmark</th><th>Metric</th><th>E4B</th><th>Gemma 4 E4B</th><th>26B MoE</th><th>Gemma 4 26B</th></tr>
+        <tr class="hi"><td><b>MedAgentBench</b></td><td>Success rate</td><td class="num">53.3</td><td class="num">48.7</td><td class="num">86.3</td><td class="num">81.3</td></tr>
+        <tr><td>AgentEHR (common)</td><td>F1</td><td class="num">27.7</td><td class="num">10.2</td><td class="num">30.7</td><td class="num">23.5</td></tr>
+        <tr><td>AgentEHR (rare)</td><td>F1</td><td class="num">23.3</td><td class="num">7.1</td><td class="num">26.5</td><td class="num">22.5</td></tr>
+        <tr><td>ClinSeek-Bench *</td><td>F1</td><td class="num">44.0</td><td class="num">33.5</td><td class="num">49.1</td><td class="num">47.2</td></tr>
+        <tr class="hi"><td><b>MedCalc-Bench Verified</b></td><td>Accuracy</td><td class="num">59.1</td><td class="num">37.9</td><td class="num">72.8</td><td class="num">66.2</td></tr>
+      </table>
+      <div class="hint">
+        * No web search used. <br />
+        <b>Biggest jump:</b> E4B on AgentEHR-common F1 — <b>27.7 vs 10.2</b>, a 2.7× improvement over Gemma 4.
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 ───────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Sidebar">
+    <div>
+      <p class="eyebrow">Part two</p>
+      <h2>The sidebar controls</h2>
+      <p class="lede">
+        The left panel of INNOVDOC is the control room — every setting the chat box uses.
+        The next eleven slides walk through each one, with the control highlighted in the panel.
+      </p>
+      <ul>
+        <li><b>Settings</b> — token, model, thinking, token limit, temperature</li>
+        <li><b>Analysis Mode</b> — prompt template</li>
+        <li><b>Object Detection</b> — enable, targets, confidence threshold</li>
+        <li><b>Medical Files</b> — upload, and the data settings that appear after</li>
+      </ul>
+      <div class="hint">Only the control under discussion is highlighted; everything else is dimmed.</div>
+    </div>
+  </section>
+
+  <!-- 9 ───────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="token">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Settings · 1 of 11</p>
+      <h2>Hugging Face Token</h2>
+      <p class="lede">A password field that authorises the gated MedGemma 2 download.</p>
+      <ul>
+        <li><b>Auto-filled</b> at startup — resolved from the <code>HF_TOKEN</code> environment variable, then a Kaggle secret, then local <code>hf_token.txt</code>.</li>
+        <li><b>Why it's needed:</b> MedGemma 2 is gated. Without an accepted token the download fails with <code>403 GatedRepoError</code>.</li>
+        <li><b>The account must have accepted the terms</b> for the specific repo — accepting one model does not unlock the other.</li>
+        <li>Stored as a masked password input; never printed to the page.</li>
+      </ul>
+      <div class="hint"><b>Tip:</b> if you see a 403, it's almost always an unaccepted licence, not an expired token.</div>
+    </div>
+  </section>
+
+  <!-- 10 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="model">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Settings · 2 of 11</p>
+      <h2>Select Model</h2>
+      <p class="lede">Chooses which checkpoint is loaded into VRAM. This is the single most consequential setting.</p>
+      <ul>
+        <li><b>Defaults to E4B</b> — the first entry in the registry. On a big GPU you usually want the <b>26B-A4B</b>.</li>
+        <li><b>Drives the precision strategy:</b> the app reads a per-model minimum-VRAM table and picks dtype and <code>device_map</code> accordingly.</li>
+        <li><b>MedGemma 2 models always run half-precision</b> — float32 would need double the VRAM.</li>
+        <li>Also offered: MedGemma 1.5 4B, MedGemma 4B, and the legacy 27B variants.</li>
+      </ul>
+      <div class="hint"><b>VRAM budget:</b> E4B ≈ 18 GB · 26B-A4B ≈ 58 GB · 27B ≈ 30 GB. Picking a model bigger than the card triggers an explicit red warning instead of an opaque OOM.</div>
+    </div>
+  </section>
+
+  <!-- 11 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="thinking">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Settings · 3 of 11</p>
+      <h2>Thinking mode</h2>
+      <p class="lede">Lets the model reason before it answers — MedGemma 2 only.</p>
+      <ul>
+        <li><b>Sends <code>&lt;|think|&gt; … &lt;|/think|&gt;</code></b> markers through the chat template so the model produces a hidden reasoning pass.</li>
+        <li><b>The thought block is stripped</b> from both the visible reply and the stored chat history, so it never leaks into the conversation.</li>
+        <li><b>Disabled automatically</b> for non–MedGemma 2 models — the toggle grays out.</li>
+        <li><b>Costs tokens:</b> reasoning consumes part of your max-new-tokens budget before any answer text is written.</li>
+      </ul>
+      <div class="hint"><b>Rule of thumb:</b> thinking ON needs <b>8192+</b> max new tokens or the reply is cut off mid-reasoning.</div>
+    </div>
+  </section>
+
+  <!-- 12 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="maxtokens">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Settings · 4 of 11</p>
+      <h2>Max new tokens</h2>
+      <p class="lede">The ceiling on how long a reply may be. Range <b>128 – 16384</b>, step 128, default 2048.</p>
+      <ul>
+        <li><b>Lower = faster replies</b>, and less VRAM for the KV cache.</li>
+        <li><b>Higher = room for long reports</b>, but generation takes proportionally longer.</li>
+        <li><b>Thinking counts against it</b> — a reasoning pass can burn 2–4K tokens before the answer starts.</li>
+        <li>It is a <b>cap, not a target</b>: the model stops early if the answer is complete.</li>
+      </ul>
+      <div class="hint"><b>Suggested:</b> 2048 for quick Q&amp;A · 8192 with thinking on · 16384 for a full detailed report.</div>
+    </div>
+  </section>
+
+  <!-- 13 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="temperature">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Settings · 5 of 11</p>
+      <h2>Temperature</h2>
+      <p class="lede">Controls randomness in token selection. <b>Shown here for reference — it is not yet exposed in the UI.</b></p>
+      <ul>
+        <li><b>Thinking ON → temperature 1.0</b>, top-p 0.95, top-k 64 — wide sampling so exploration isn't starved during reasoning.</li>
+        <li><b>Thinking OFF → temperature 0.7</b>, top-p 0.9, top-k 50 — tighter, more deterministic clinical prose.</li>
+        <li><b>Temperature 0 would be greedy</b> decoding — same answer every time, no variation.</li>
+        <li><b>Current behaviour:</b> values are fixed in the generation call and switch automatically with the Thinking toggle.</li>
+      </ul>
+      <div class="hint">
+        <b>Slide-only control.</b> Adding a sidebar slider would mean threading a new parameter through
+        <code>generate()</code> — deliberately not part of this build.
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="template">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Analysis Mode · 6 of 11</p>
+      <h2>Prompt template</h2>
+      <p class="lede">Swaps the system prompt injected ahead of your message — same model, three different jobs.</p>
+      <ul>
+        <li><b>General Analysis</b> — no wrapping at all; your prompt is sent exactly as typed. The default.</li>
+        <li><b>Localization</b> — “medical imaging expert”; lists every abnormality with a bounding box as <code>[y0, x0, y1, x1]</code> normalised to <b>0–1000</b>, plus a high/medium/low confidence.</li>
+        <li><b>Detailed Report</b> — “board-certified radiologist”; forces a structured <b>FINDINGS → IMPRESSION → RECOMMENDATION</b> report with severity and differential diagnoses.</li>
+        <li><b>None of them change the model</b> — only the instruction text sent with your question.</li>
+      </ul>
+      <div class="hint"><b>Coordinate order matters:</b> the templates ask for <b>y first</b> (<code>y0, x0, y1, x1</code>), not the usual x,y. Worth knowing if you parse the output.</div>
+    </div>
+  </section>
+
+  <!-- 15 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="detection">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Object Detection · 7 of 11</p>
+      <h2>Enable Detection Mode</h2>
+      <p class="lede">Turns on a <b>second, separate model</b> — Grounding DINO — alongside MedGemma.</p>
+      <ul>
+        <li><b>Off by default.</b> When off, the two controls below it are disabled.</li>
+        <li><b>Detects objects and draws boxes</b> on the uploaded image, independent of the chat reply.</li>
+        <li><b>Costs VRAM:</b> the detector loads on top of MedGemma, so leave it off unless you need boxes.</li>
+        <li><b>Results appear as “Identified Regions”</b> under the chat message, listed separately from the text answer.</li>
+      </ul>
+      <div class="hint"><b>MedGemma 2 does not detect.</b> It is a text-output model — boxes come entirely from Grounding DINO.</div>
+    </div>
+  </section>
+
+  <!-- 16 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="targets">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Object Detection · 8 of 11</p>
+      <h2>Detection targets</h2>
+      <p class="lede">A comma-separated list of what to look for.</p>
+      <ul>
+        <li><b>Default:</b> <code>tumor, nodule, fracture, opacity, lesion, mass, effusion</code></li>
+        <li><b>Free text</b> — add or remove terms to match the modality, e.g. <code>pneumothorax, calcification</code> for a chest film.</li>
+        <li><b>Grounding DINO matches phrases, not codes</b> — plain descriptive words work best.</li>
+        <li>Disabled until <b>Enable Detection Mode</b> is switched on.</li>
+      </ul>
+      <div class="hint"><b>More targets = more boxes = more noise.</b> Keep the list short and specific to the study.</div>
+    </div>
+  </section>
+
+  <!-- 17 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="threshold">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Object Detection · 9 of 11</p>
+      <h2>Confidence threshold</h2>
+      <p class="lede">The minimum score a detection must reach to be shown. Range <b>0.10 – 0.90</b>, default 0.30.</p>
+      <ul>
+        <li><b>Too low (≈0.10)</b> — flooded with false positives; almost everything becomes a “lesion”.</li>
+        <li><b>Too high (≈0.90)</b> — only unmistakable findings survive; subtle nodules and effusions disappear.</li>
+        <li><b>0.30 is the default</b> and a reasonable starting point for screening.</li>
+        <li><b>Raise it</b> when precision matters more than recall — e.g. confirming a known mass.</li>
+      </ul>
+      <div class="hint"><b>Trade-off:</b> lower threshold = higher recall, lower precision. Tune per modality, not globally.</div>
+    </div>
+  </section>
+
+  <!-- 18 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="upload">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Medical Files · 10 of 11</p>
+      <h2>Upload case file</h2>
+      <p class="lede">Where the case comes in. <b>PDF, PNG, JPG, JPEG, TXT, DCM, CSV, XLSX, XLS</b> — 200 MB per file.</p>
+      <ul>
+        <li><b>PDF</b> → text extracted and loaded as context.</li>
+        <li><b>DICOM (<code>.dcm</code>)</b> → header metadata shown in the sidebar, pixel data rendered as an image for the model. Requires <code>pydicom</code>.</li>
+        <li><b>PNG / JPG</b> → passed straight to the vision encoder.</li>
+        <li><b>CSV / Excel</b> → parsed, and the <b>📊 Data Settings</b> panel appears (next slide).</li>
+        <li><b>TXT</b> → read as plain context.</li>
+      </ul>
+      <div class="hint"><b>Status messages appear in the sidebar</b> — “PDF Context Loaded!”, “DICOM image ready”, or an explicit error if a file can't be read.</div>
+    </div>
+  </section>
+
+  <!-- 19 ──────────────────────────────────────────────── -->
+  <section class="slide" data-section="Sidebar" data-sb="datasettings">
+    <div class="sb-mount"></div>
+    <div>
+      <p class="eyebrow">Medical Files · 11 of 11</p>
+      <h2>Data settings</h2>
+      <p class="lede">A conditional panel that appears only after a CSV or Excel file is uploaded.</p>
+      <ul>
+        <li><b>Row × column caption</b> — instant sense of the dataset's shape.</li>
+        <li><b>Column selector (multi-select)</b> — include only the fields relevant to the question, dropping noise.</li>
+        <li><b>Max rows slider</b> — caps how much of the table is injected, protecting the context window.</li>
+        <li><b>Not visible otherwise</b> — image, PDF and DICOM uploads never show this panel.</li>
+      </ul>
+      <div class="hint"><b>Why it matters:</b> a 500-column lab export would blow the context window. Select first, ask second.</div>
+    </div>
+  </section>
+
+  <!-- 20 ──────────────────────────────────────────────── -->
+  <section class="slide plain" data-section="Close">
+    <div>
+      <p class="eyebrow">Summary</p>
+      <h2>What to remember</h2>
+      <ul>
+        <li><b>MedGemma 2 has two sizes</b> — E4B (~18 GB) and 26B MoE (~58 GB) — plus a 4-bit mobile build. <b>26B is the largest.</b></li>
+        <li><b>The 27B in the dropdown is the previous generation</b> (Gemma 3), not MedGemma 2.</li>
+        <li><b>Four application families:</b> image interpretation, clinical text reasoning, agentic workflows, on-device apps.</li>
+        <li><b>The sidebar has 11 controls</b> across four groups — Settings, Analysis Mode, Object Detection, Medical Files.</li>
+        <li><b>Temperature is fixed in code</b> (1.0 thinking / 0.7 standard) and not yet a UI control.</li>
+      </ul>
+      <div class="hint">
+        <b>Important:</b> MedGemma is a starting point, not a clinical-grade product.
+        Outputs are preliminary and require independent verification and clinical correlation before any
+        diagnostic or treatment use.
+      </div>
+      <p style="margin-top:26px;color:var(--faint);font-size:13px;">
+        Sources: MedGemma 2 model card &amp; get-started guide (developers.google.com/health-ai-developer-foundations) ·
+        Hugging Face model API · Sellergren et al., Nature Medicine (2026).
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<div class="foot">
+  <div class="dots" id="dots"></div>
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="Previous slide">&#8592;</button>
+    <span class="count" id="count">1 / 20</span>
+    <button class="arrow" id="next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+/* ── sidebar mock markup ──────────────────────────────── */
+function sidebar(active){
+  const it = (k, inner) =>
+    `<div class="sb-item${k===active?' on':''}" data-k="${k}">${inner}</div>`;
+  const lbl = t => `<span class="lbl">${t}</span>`;
+  const slider = (pct, cur, lo, hi) =>
+    `<div class="sld"><div class="bar"><i style="width:${pct}%"></i>
+      <span class="knob" style="left:${pct}%"></span></div>
+      <div class="cur">${cur}</div>
+      <div class="vals"><span>${lo}</span><span>${hi}</span></div></div>`;
+
+  return `
+  <div class="sb">
+    <div class="sb-brand">
+      <div class="t">INNOVDOC</div>
+      <div class="s">by Dr. R. K. Ramanan</div>
+    </div>
+    <hr/>
+
+    <div class="sb-group">Settings</div>
+    ${it('token', lbl('Hugging Face Token') + `<div class="w pw">••••••••••••••••</div>`)}
+    ${it('model', lbl('Select Model') + `<div class="w sel"><span>MedGemma 2 E4B · ~24GB</span><span>&#9662;</span></div>`)}
+    ${it('thinking', lbl('Thinking mode') + `<div class="row"><span class="tog on"></span><span>On</span></div>`)}
+    ${it('maxtokens', lbl('Max new tokens') + slider(11, '2048', '128', '16384'))}
+    ${it('temperature', lbl('Temperature') + slider(50, '1.00  ·  top-p 0.95  ·  top-k 64', '0.0', '2.0'))}
+
+    <div class="sb-group">Analysis Mode</div>
+    ${it('template', lbl('Prompt Template') + `<div class="w sel"><span>General Analysis</span><span>&#9662;</span></div>`)}
+
+    <div class="sb-group">&#128269; Object Detection</div>
+    ${it('detection', lbl('Enable Detection Mode') + `<div class="row"><span class="tog"></span><span>Off</span></div>`)}
+    ${it('targets', lbl('Detection Targets') + `<div class="w">tumor, nodule, fracture, opacity, lesion, mass, effusion</div>`)}
+    ${it('threshold', lbl('Confidence Threshold') + slider(25, '0.30', '0.10', '0.90'))}
+
+    <div class="sb-group">Medical Files</div>
+    ${it('upload', lbl('Upload Case File (PDF, Image, DICOM, CSV, Excel, Text)') + `<div class="w drop">Drag and drop file here</div>`)}
+    ${it('datasettings', lbl('&#128202; Data Settings') + `<div class="w">Columns &nbsp;·&nbsp; 12 selected</div><div class="w" style="margin-top:5px">Max rows &nbsp; 100</div>`)}
+  </div>`;
+}
+
+document.querySelectorAll('.slide[data-sb]').forEach(s => {
+  s.querySelector('.sb-mount').outerHTML = sidebar(s.dataset.sb);
+});
+
+/* ── navigation ───────────────────────────────────────── */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dots   = document.getElementById('dots');
+const count  = document.getElementById('count');
+const bar    = document.getElementById('bar');
+const sect   = document.getElementById('section');
+let i = 0;
+
+slides.forEach((_, n) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.setAttribute('aria-label', 'Slide ' + (n + 1));
+  b.onclick = () => go(n);
+  dots.appendChild(b);
+});
+
+function go(n){
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+  Array.from(dots.children).forEach((d, k) => d.classList.toggle('on', k === i));
+  count.textContent = (i + 1) + ' / ' + slides.length;
+  bar.style.width = ((i + 1) / slides.length * 100) + '%';
+  sect.textContent = slides[i].dataset.section || '';
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === slides.length - 1;
+  history.replaceState(null, '', '#' + (i + 1));
+}
+
+document.getElementById('prev').onclick = () => go(i - 1);
+document.getElementById('next').onclick = () => go(i + 1);
+
+document.addEventListener('keydown', e => {
+  if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); go(i + 1); }
+  else if (['ArrowLeft','PageUp'].includes(e.key))   { e.preventDefault(); go(i - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End')  go(slides.length - 1);
+});
+
+const start = parseInt((location.hash || '').slice(1), 10);
+go(isNaN(start) ? 0 : start - 1);
+</script>
+</body>
+</html>
